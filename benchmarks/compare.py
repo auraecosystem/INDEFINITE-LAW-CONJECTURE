@@ -11,21 +11,25 @@ from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
 
-from indefinite_law import CNF, solve_adaptive, solve_dpll
+from indefinite_law import CNF, solve_adaptive, solve_dpll, verify_assignment, verify_unsat_proof
 
 
 def measure(label, formula, solve):
     started = perf_counter()
     result = solve(formula)
     elapsed = perf_counter() - started
+    if result.status.value == "SAT":
+        certificate_verified = verify_assignment(formula, result.assignment)
+    elif result.status.value == "UNSAT":
+        certificate_verified = verify_unsat_proof(formula, result.proof)
+    else:
+        certificate_verified = None
     return {
         "solver": label,
         "status": result.status.value,
         "seconds": elapsed,
         "stats": asdict(result.stats),
-        "proof_checked_or_witness_verified": result.status.value == "UNKNOWN" or (
-            result.assignment is not None or result.proof is not None
-        ),
+        "certificate_verified": certificate_verified,
     }
 
 
