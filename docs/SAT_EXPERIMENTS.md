@@ -115,3 +115,8 @@ Next work should add:
 5. ablation experiments comparing fixed, random, greedy, and adaptive policies.
 
 No result from this laboratory should be described as proving (P=NP) or (P\ne NP).
+
+
+## CDCL companion backend
+
+A second backend is now available as solve_cdcl. It adds first-UIP conflict analysis, learned clauses, non-chronological backjumping, and optional geometric restarts. Its UNSAT proof is a deletion-free RUP trace checked by verify_rup_proof. This is not a full DRAT/LRAT implementation. See CDCL_EXPERIMENTS.md for the exact proof format, algorithm and limitations.

@@ -426,3 +426,14 @@ Whether P = NP remains unresolved. The ILC becomes relevant to that question onl
 - Stephen Cook, “The Complexity of Theorem-Proving Procedures” (1971), introducing the foundational NP-completeness result.
 - Richard Karp, “Reducibility Among Combinatorial Problems” (1972), foundational work on NP-completeness.
 - Standard texts on computational complexity, SAT solving, DPLL/CDCL, and proof complexity should be used to formalize and benchmark the proposed framework.
+
+
+## 16. CDCL extension and proof checking
+
+The repository now includes an experimental CDCL backend in the Python module indefinite_law.cdcl. It implements scan-based unit propagation, decision levels, an implication trail, first-UIP conflict analysis, learned asserting clauses, non-chronological backjumping, and optional geometric restarts. The solver retains learned clauses across restarts. Its branch heuristic is deterministic maximum occurrence over unresolved original clauses; it is not yet an adaptive IndefiniteLaw branch policy.
+
+For UNSAT, the backend emits a deletion-free sequence of learned clauses. Each addition is checked by reverse unit propagation (RUP) against the original CNF plus prior additions; the final clause must be empty. This is a DRUP-style RUP trace, not a full DRAT/LRAT implementation. The checker rejects non-RUP steps, tautological additions, malformed literals, and traces without a final empty clause. External proof-checker validation is still needed for stronger independent assurance.
+
+The CDCL solver supports a decision budget and returns UNKNOWN when it is exhausted. Optional restarts use a geometrically increasing conflict interval. The implementation uses full-clause scans, not watched literals, and omits VSIDS, clause deletion, preprocessing, XOR reasoning, and parallel search. Learned-clause and proof costs must be included in performance analysis. CDCL completeness does not imply polynomial worst-case runtime.
+
+A numerical edge case in information_gain_bits was also fixed: near-equal huge integer counts now use high-precision decimal arithmetic before the final float conversion, preserving representable subnormal information gains that ordinary float division would underflow to zero.

@@ -10,6 +10,7 @@ from .sat import (
     CNF, DPLLStats, SATResult, SATStatus, solve_adaptive, solve_dpll,
     verify_assignment, verify_unsat_proof,
 )
+from .cdcl import CDCLResult, CDCLStats, solve_cdcl, verify_rup_proof
 from .matrix import MatrixInputs, MatrixResult, evaluate as evaluate_matrix
 
 __all__ = [
@@ -17,5 +18,6 @@ __all__ = [
     "StepRecord", "ValidationResult", "WorkState", "consensus_rate",
     "information_gain_bits", "CNF", "DPLLStats", "SATResult", "SATStatus",
     "solve_adaptive", "solve_dpll", "verify_assignment", "verify_unsat_proof",
+    "CDCLResult", "CDCLStats", "solve_cdcl", "verify_rup_proof",
     "MatrixInputs", "MatrixResult", "evaluate_matrix",
 ]
