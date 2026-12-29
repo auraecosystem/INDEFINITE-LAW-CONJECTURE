@@ -52,7 +52,7 @@ def test_cdcl_root_conflict_produces_empty_clause_proof():
 
 
 def test_cdcl_decision_limit_returns_unknown_not_unsat():
-    cnf = CNF(2, ((1, 2),))
+    cnf = CNF(3, ((1, 2, 3),))
     result = solve_cdcl(cnf, node_limit=1, positive_phase=False)
     assert result.status is SATStatus.UNKNOWN
     assert result.proof is None
@@ -62,7 +62,7 @@ def test_cdcl_restart_policy_retains_validity_and_counts_restarts():
     cnf = CNF(2, ((1, 2), (1, -2), (-1, 2), (-1, -2)))
     result = solve_cdcl(cnf, restart_interval=1)
     assert result.status is SATStatus.UNSAT
-    assert result.stats.restarts >= 0
+    assert result.stats.restarts >= 1
     assert verify_rup_proof(cnf, result.proof)
 
 
