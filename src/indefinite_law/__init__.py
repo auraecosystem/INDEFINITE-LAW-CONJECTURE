@@ -3,43 +3,19 @@
 This package is not a general polynomial-time SAT solver and makes no P=NP claim.
 """
 from .core import (
-    Action,
-    ActionEvaluation,
-    ConsensusReport,
-    IndefiniteLaw,
-    StepRecord,
-    ValidationResult,
-    WorkState,
-    consensus_rate,
-    information_gain_bits,
+    Action, ActionEvaluation, ConsensusReport, IndefiniteLaw, StepRecord,
+    ValidationResult, WorkState, consensus_rate, information_gain_bits,
 )
 from .sat import (
-    CNF,
-    DPLLStats,
-    SATResult,
-    SATStatus,
-    solve_adaptive,
-    solve_dpll,
-    verify_assignment,
-    verify_unsat_proof,
+    CNF, DPLLStats, SATResult, SATStatus, solve_adaptive, solve_dpll,
+    verify_assignment, verify_unsat_proof,
 )
+from .matrix import MatrixInputs, MatrixResult, evaluate as evaluate_matrix
 
 __all__ = [
-    "Action",
-    "ActionEvaluation",
-    "ConsensusReport",
-    "IndefiniteLaw",
-    "StepRecord",
-    "ValidationResult",
-    "WorkState",
-    "consensus_rate",
-    "information_gain_bits",
-    "CNF",
-    "DPLLStats",
-    "SATResult",
-    "SATStatus",
-    "solve_adaptive",
-    "solve_dpll",
-    "verify_assignment",
-    "verify_unsat_proof",
+    "Action", "ActionEvaluation", "ConsensusReport", "IndefiniteLaw",
+    "StepRecord", "ValidationResult", "WorkState", "consensus_rate",
+    "information_gain_bits", "CNF", "DPLLStats", "SATResult", "SATStatus",
+    "solve_adaptive", "solve_dpll", "verify_assignment", "verify_unsat_proof",
+    "MatrixInputs", "MatrixResult", "evaluate_matrix",
 ]

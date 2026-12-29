@@ -1,0 +1,5 @@
+# Illustrative coefficients only; not empirically calibrated.
+B = 0.30*N + 0.25*C + 0.25*H + 0.20*S
+E = 0.40*M + 0.35*Q + 0.25*G
+A = clamp(0.65*B + 0.20*(1 - V) + 0.15*(1 - E), 0, 1)
+R = clamp(0.55*A + 0.25*B + 0.20*(1 - E), 0, 1)

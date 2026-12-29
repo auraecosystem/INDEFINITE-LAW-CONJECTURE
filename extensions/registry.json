@@ -1,0 +1,190 @@
+{
+  "format": "aura.extension-registry",
+  "format_version": "1.0",
+  "status": "documentation-specification",
+  "runtime_implemented": false,
+  "extensions": [
+    {
+      "id": "aura.r",
+      "extension": ".R",
+      "category": "scripts",
+      "readme": "scripts/R/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.ser",
+      "extension": ".ser",
+      "category": "state",
+      "readme": "state/ser/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.fn",
+      "extension": ".fn",
+      "category": "scripts",
+      "readme": "scripts/fn/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.macro",
+      "extension": ".macro",
+      "category": "scripts",
+      "readme": "scripts/macro/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.mod",
+      "extension": ".mod",
+      "category": "ai",
+      "readme": "ai/mod/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.pipe",
+      "extension": ".pipe",
+      "category": "ai",
+      "readme": "ai/pipe/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.train",
+      "extension": ".train",
+      "category": "ai",
+      "readme": "ai/train/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.infer",
+      "extension": ".infer",
+      "category": "ai",
+      "readme": "ai/infer/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.db",
+      "extension": ".db",
+      "category": "data",
+      "readme": "data/db/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.dba",
+      "extension": ".dba",
+      "category": "data",
+      "readme": "data/dba/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.knw",
+      "extension": ".knw",
+      "category": "knowledge",
+      "readme": "knowledge/knw/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.cache",
+      "extension": ".cache",
+      "category": "data",
+      "readme": "data/cache/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.xlsl",
+      "extension": ".xlsl",
+      "category": "automation",
+      "readme": "automation/xlsl/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.xlsmath",
+      "extension": ".xlsmath",
+      "category": "automation",
+      "readme": "automation/xlsmath/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.xlsquant",
+      "extension": ".xlsquant",
+      "category": "automation",
+      "readme": "automation/xlsquant/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.xlsstat",
+      "extension": ".xlsstat",
+      "category": "automation",
+      "readme": "automation/xlsstat/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.xlsopt",
+      "extension": ".xlsopt",
+      "category": "automation",
+      "readme": "automation/xlsopt/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.panel",
+      "extension": ".panel",
+      "category": "ui",
+      "readme": "ui/panel/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.wgt",
+      "extension": ".wgt",
+      "category": "ui",
+      "readme": "ui/wgt/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.report",
+      "extension": ".report",
+      "category": "output",
+      "readme": "output/report/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.export",
+      "extension": ".export",
+      "category": "output",
+      "readme": "output/export/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.notify",
+      "extension": ".notify",
+      "category": "integration",
+      "readme": "integration/notify/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.api",
+      "extension": ".api",
+      "category": "integration",
+      "readme": "integration/api/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.scrap",
+      "extension": ".scrap",
+      "category": "integration",
+      "readme": "integration/scrap/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.shell",
+      "extension": ".shell",
+      "category": "integration",
+      "readme": "integration/shell/README.md",
+      "status": "specification"
+    },
+    {
+      "id": "aura.env",
+      "extension": ".env",
+      "category": "config",
+      "readme": "config/env/README.md",
+      "status": "specification"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+format: aura.extension
+format_version: "1.0"
+kind: xlsl
+name: ilc-research-example
+description: "Illustrative workflow manifest; requires a conforming Aura host."
+inputs:
+  cnf_path: {type: string, description: "CNF instance path supplied by caller"}
+steps:
+  - id: parse-cnf
+    type: parse
+    action: sat.parse_dimacs
+    input: ${inputs.cnf_path}
+  - id: solve
+    type: task
+    action: sat.solve
+    needs: [parse-cnf]
+    parameters: {heuristic: adaptive, node_budget: 10000}
+    timeout_seconds: 30
+  - id: verify
+    type: task
+    action: sat.verify_result
+    needs: [solve]
+outputs: {result: verify.result}
+permissions: []
