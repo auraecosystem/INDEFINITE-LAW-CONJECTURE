@@ -15,7 +15,7 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,science,realtime,quantum]"
       - run: pytest
-      - run: python benchmarks/compare.py examples/sat_simple.cnf examples/unsat_branch.cnf
+      - run: python benchmarks/compare.py examples/sat_simple.cnf examples/unsat_branch.cnf --restart-interval 1 --reduce-interval 1 --proof-dir artifacts/drup
       - run: python examples/qaoa_path_selection.py
       - name: Generate P vs NP evidence artifacts
         run: python examples/pvsnp_research.py examples/sat_simple.cnf --seed 21 --trials 12 --output-dir artifacts/pvsnp
