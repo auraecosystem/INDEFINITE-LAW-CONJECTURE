@@ -17,3 +17,11 @@ jobs:
       - run: pytest
       - run: python benchmarks/compare.py examples/sat_simple.cnf examples/unsat_branch.cnf
       - run: python examples/qaoa_path_selection.py
+      - name: Generate P vs NP evidence artifacts
+        run: python examples/pvsnp_research.py examples/sat_simple.cnf --seed 21 --trials 12 --output-dir artifacts/pvsnp
+      - name: Upload P vs NP evidence artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pvsnp-evidence
+          path: artifacts/pvsnp/
+          if-no-files-found: error
