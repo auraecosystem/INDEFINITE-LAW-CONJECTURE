@@ -17,7 +17,7 @@ The Scientific Lab includes a browser-local experiment ledger at `web/scientific
 4. Capture the exact inputs, parameters, random seed, code/model version, execution environment, observed output, runtime and independent validation.
 5. Export the JSON record and retain it with the raw output, source revision and any datasets needed for reproduction.
 
-The page performs no network requests for record storage. The export is generated locally in the browser and downloaded to the user's device. Clipboard export requires browser clipboard permission. When the Scientific Lab WebSocket client receives a correlated engine response, it automatically stores a record in browser `localStorage`; successful and failed runs are both retained. The engine reports a request ID and server-side runtime, while the browser records the exact submitted payload and client environment. The ledger page lists recent captures and supports per-record or collection export. Local history is limited to the most recent 100 runs and can be cleared from the ledger.
+The manual composer and automatic run history are browser-local. Automatic captures are written to this browser's localStorage; JSON exports are generated locally and downloaded to the user's device. The WebSocket connection sends computation requests to the configured engine, but experiment records are not uploaded to a remote record service. Clipboard export requires browser clipboard permission. When the Scientific Lab WebSocket client receives a correlated engine response, it automatically stores a record in browser `localStorage`; successful and failed runs are both retained. The engine reports a request ID and server-side runtime, while the browser records the exact submitted payload and client environment. The ledger page lists recent captures and supports per-record or collection export. Local history is limited to the most recent 100 runs and can be cleared from the ledger.
 
 ## Schema: `aura.experiment/1.0.0`
 
@@ -54,9 +54,19 @@ For complexity research, include method discovery, preprocessing, scoring, solve
 
 ## Limitations
 
-- The ledger is a static client-side form; it does not automatically intercept or persist runs from the Scientific Lab WebSocket engine.
-- The user must copy exact inputs and outputs into the record.
+- The ledger automatically captures responses (including engine-reported errors) for requests issued by the Scientific Lab browser interface: symbolic arithmetic, quantum statevector simulation, and the SAT panel (DPLL, adaptive DPLL and CDCL). Captures are stored in browser localStorage, capped at 100 records, and can be exported individually or as a collection.
+- Requests that disconnect or never receive a WebSocket response cannot be captured automatically. Backend operations not exposed by the browser interface still require manual records.
+- Automatic captures are classified as exploratory and validation status remains not_checked; the UI does not promote them to verified research records.
 - The page does not upload, sync, sign or cryptographically attest records.
 - Browser timestamps and environment descriptions are user/device supplied and are not trusted attestations.
 - Schema version 1.0.0 is a first stable draft; future incompatible changes require a new schema version.
 
+
+
+## Automatic Scientific Lab engine capture
+
+The browser interface assigns a request ID to each WebSocket request. The FastAPI service echoes that ID and reports server-side elapsed time on both successful and failed responses. The browser matches the response to its original request and writes an aura.experiment/1.0.0 record through web/scientific-lab/experiment-ledger.js.
+
+The SAT panel accepts strict DIMACS CNF and supports dpll (deterministic variable-order DPLL), adaptive (seeded adaptive branch-heuristic selection), and cdcl (conflict-driven clause learning with RUP proof checking). For SAT, the returned assignment is checked against the original CNF. For UNSAT, the DPLL refutation tree or CDCL RUP trace is checked before the result is returned. A bounded run returns UNKNOWN and no verified certificate. The record includes the exact DIMACS input, solver settings, returned result/certificate, seed when applicable, and runtime.
+
+Automatic records are documentation artifacts, not attestations. The independent-check field remains not_checked even when the solver's built-in certificate checker passes; that in-process check is recorded in the raw response and must not be confused with independent reproduction by another implementation.
