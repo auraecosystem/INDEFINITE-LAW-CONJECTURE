@@ -112,6 +112,37 @@ def export_drup_proof(proof: Sequence[Sequence[int]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+
+def parse_drup_proof(text: str) -> tuple[tuple[int, ...], ...]:
+    """Parse a strict zero-terminated DRUP text trace."""
+    clauses = []
+    for line_number, raw_line in enumerate(text.splitlines(), start=1):
+        line = raw_line.strip()
+        if not line or line.startswith("c"):
+            continue
+        try:
+            values = [int(token) for token in line.split()]
+        except ValueError as exc:
+            raise ValueError(f"non-integer DRUP token on line {line_number}") from exc
+        if not values or values[-1] != 0 or 0 in values[:-1]:
+            raise ValueError(f"DRUP line {line_number} must end with exactly one zero")
+        clause = tuple(values[:-1])
+        if len(set(clause)) != len(clause) or any(-lit in clause for lit in clause):
+            raise ValueError(f"duplicate or complementary literal on DRUP line {line_number}")
+        clauses.append(clause)
+    if not clauses or clauses[-1] != ():
+        raise ValueError("DRUP trace must end with an empty clause")
+    return tuple(clauses)
+
+
+def verify_drup_text(cnf: CNF, text: str) -> bool:
+    """Parse and independently verify a DRUP text trace."""
+    try:
+        return verify_rup_proof(cnf, parse_drup_proof(text))
+    except (TypeError, ValueError):
+        return False
+
+
 def write_drup_proof(cnf: CNF, proof: Sequence[Sequence[int]], path: str | Path) -> Path:
     """Write a locally verified DRUP trace suitable for an external proof checker."""
     if not verify_rup_proof(cnf, proof):
