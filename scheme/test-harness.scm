@@ -48,11 +48,13 @@
               (vector 'completed (and (vector-ref run 1) #t)
                       (vector-ref run 2)))))))
 
-(define (make-karp-reduction name source target map-input map-witness)
-  (vector 'karp-reduction name source target map-input map-witness))
+(define (make-karp-reduction name source target map-input map-witness witness-bound-fn)
+  (vector 'karp-reduction name source target map-input map-witness witness-bound-fn))
+(define (reduction-source reduction) (vector-ref reduction 2))
 (define (reduction-target reduction) (vector-ref reduction 3))
 (define (reduction-map-input reduction) (vector-ref reduction 4))
 (define (reduction-map-witness reduction) (vector-ref reduction 5))
+(define (reduction-witness-bound reduction) (vector-ref reduction 6))
 
 ;; Finite tests only: membership predicates are supplied as test oracles.
 ;; source-witnesses is an alist from input string to source certificate.
@@ -62,27 +64,59 @@
     (if (null? xs)
         (vector 'passed checks)
         (let* ((x (car xs))
-               (fx ((reduction-map-input reduction) x))
-               (equivalent
-                (eq? (and (source-member? x) #t)
-                     (and (target-member? fx) #t))))
-          (if (not equivalent)
-              (vector 'failed 'membership-equivalence x fx)
-              (let ((w (assoc x source-witnesses)))
-                (if (and w (source-member? x))
-                    (let* ((mapped
-                            ((reduction-map-witness reduction) x (cdr w)))
-                           (checked
-                            (verify-certificate
-                             (reduction-target reduction) fx mapped fuel-limit)))
-                      (cond
-                       ((eq? (vector-ref checked 0) 'indeterminate)
-                        (vector 'indeterminate 'witness-lifting x))
-                       ((not (vector-ref checked 1))
-                        (vector 'failed 'witness-lifting x fx))
-                       (else (loop (cdr xs) (+ checks 2)))))
-                    (loop (cdr xs) (+ checks 1)))))))))
-
+               ;; The mapping operation is charged one abstract step. Real
+               ;; experiments should replace this with an explicit cost model.
+               (mapped-run
+                (run-with-fuel
+                 fuel-limit
+                 (lambda (consume!)
+                   (consume!)
+                   ((reduction-map-input reduction) x)))))
+          (if (eq? (vector-ref mapped-run 0) 'indeterminate)
+              (vector 'indeterminate 'input-mapping x)
+              (let* ((fx (vector-ref mapped-run 1))
+                     (equivalent
+                      (eq? (and (source-member? x) #t)
+                           (and (target-member? fx) #t))))
+                (if (not equivalent)
+                    (vector 'failed 'membership-equivalence x fx)
+                    (let ((w (assoc x source-witnesses)))
+                      (if (and w (source-member? x))
+                          (let* ((source-check
+                                  (verify-certificate
+                                   (reduction-source reduction) x (cdr w)
+                                   fuel-limit))
+                                 (mapped-run
+                                  (run-with-fuel
+                                   fuel-limit
+                                   (lambda (consume!)
+                                     (consume!)
+                                     ((reduction-map-witness reduction)
+                                      x (cdr w)))))
+                                 (bound
+                                  ((reduction-witness-bound reduction)
+                                   (string-length x))))
+                            (cond
+                             ((eq? (vector-ref source-check 0) 'indeterminate)
+                              (vector 'indeterminate 'source-witness x))
+                             ((not (vector-ref source-check 1))
+                              (vector 'failed 'source-witness x))
+                             ((eq? (vector-ref mapped-run 0) 'indeterminate)
+                              (vector 'indeterminate 'witness-mapping x))
+                             ((> (string-length (vector-ref mapped-run 1)) bound)
+                              (vector 'failed 'witness-size-bound x bound))
+                             (else
+                              (let ((target-check
+                                     (verify-certificate
+                                      (reduction-target reduction) fx
+                                      (vector-ref mapped-run 1) fuel-limit)))
+                                (cond
+                                 ((eq? (vector-ref target-check 0) 'indeterminate)
+                                  (vector 'indeterminate 'target-witness x))
+                                 ((not (vector-ref target-check 1))
+                                  (vector 'failed 'witness-lifting x fx))
+                                 (else (loop (cdr xs) (+ checks 3))))))))
+                          (loop (cdr xs) (+ checks 1))))))))))
 ;; Construct a bounded reduction-based decider for A from a decider for B.
 ;; The target decider receives (input consume!) and must return a Boolean.
 (define (lift-decider reduction target-decider fuel-limit)
@@ -117,7 +151,8 @@
      (lambda (n) n)))
   (define identity-reduction
     (make-karp-reduction 'identity even-language even-language
-                         (lambda (x) x) (lambda (x witness) witness)))
+                         (lambda (x) x) (lambda (x witness) witness)
+                         (lambda (n) n)))
   (assert "valid certificate accepted"
           (eq? (vector-ref
                 (verify-certificate even-language "00" "00" 10) 1) #t))
