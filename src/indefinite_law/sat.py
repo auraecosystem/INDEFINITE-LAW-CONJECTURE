@@ -395,11 +395,17 @@ def solve_dpll(
     valid = {"first", "max_occurrence", "shortest_clause", "balanced_occurrence"}
     if variable_order not in valid:
         raise ValueError(f"variable_order must be one of {sorted(valid)}")
+    choices = Counter()
+
+    def select(assignment: Mapping[int, bool]) -> int:
+        choices[variable_order] += 1
+        return _select_variable(cnf, assignment, variable_order)
+
     return _solve(
         cnf,
-        lambda assignment: _select_variable(cnf, assignment, variable_order),
+        select,
         node_limit=node_limit,
-        policy_counts=Counter({variable_order: 1}),
+        policy_counts=choices,
     )
 
 
