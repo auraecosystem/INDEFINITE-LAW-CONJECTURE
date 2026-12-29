@@ -385,8 +385,8 @@ The current codebase provides:
 - a benchmark runner comparing fixed DPLL with adaptive selection.
 
 The current codebase does **not** yet provide:
-- a scalable industrial SAT solver or CDCL implementation;
-- DRAT/LRAT or resolution proof production;
+- an industrial-grade SAT solver; the experimental CDCL engine is not production-hardened;
+- full DRAT/LRAT or resolution proof production; the current proof format is deletion-free RUP/DRUP;
 - a large standard benchmark corpus or differential verification against independent solvers;
 - a universal action generator for arbitrary computational problems;
 - a proof of a polynomial worst-case bound for arbitrary SAT;
@@ -437,3 +437,16 @@ For UNSAT, the backend emits a deletion-free sequence of learned clauses. Each a
 The CDCL solver supports a decision budget and returns UNKNOWN when it is exhausted. Optional restarts use a geometrically increasing conflict interval. The implementation uses full-clause scans, not watched literals, and omits VSIDS, clause deletion, preprocessing, XOR reasoning, and parallel search. Learned-clause and proof costs must be included in performance analysis. CDCL completeness does not imply polynomial worst-case runtime.
 
 A numerical edge case in information_gain_bits was also fixed: near-equal huge integer counts now use high-precision decimal arithmetic before the final float conversion, preserving representable subnormal information gains that ordinary float division would underflow to zero.
+
+
+## 17. CDCL scalability and proof interoperability
+
+The current experimental CDCL implementation now uses two watched literals per non-unit clause. Propagation visits clauses watching the literal just falsified, attempts to move that watch to a non-false literal, and otherwise reports a conflict or enqueues the remaining watched literal. This replaces repeated full-formula scans during propagation.
+
+Branch selection uses VSIDS-style variable activity: variables participating in conflict analysis are bumped, the increment is decayed geometrically, and saved phases are reused after backtracking. This is a compact educational implementation of the activity principle, not a byte-for-byte reproduction of MiniSat or Glucose.
+
+Optional learned-clause reduction runs after a configured number of learned clauses. It preserves original clauses and all currently locked reason clauses, ranks eligible learned clauses by LBD and width, and removes weaker candidates from the search database. Deleted clauses remain in the proof trace: proof production and search-database retention are separate concerns.
+
+The solver exports deletion-free RUP traces as DRUP text (zero-terminated clauses, ending with an empty clause). The package can run an installed `drat-trim` executable against the original DIMACS input and exported proof. External checking is optional and explicitly reports unavailable, timeout, pass, or failure; a missing executable is never treated as a successful check. The in-process RUP verifier remains the always-on check.
+
+The benchmark runner now compares fixed DPLL, adaptive DPLL, and watched-literal CDCL. It exposes restart and learned-clause reduction intervals, can save DRUP files, and can invoke an external checker. Benchmark timing and proof sizes remain empirical evidence only. The solver still lacks watched-literal optimizations found in production solvers, VSIDS rescaling sophistication, clause minimization, preprocessing, XOR reasoning, parallel search, and full DRAT/LRAT support. No polynomial worst-case bound is claimed.
