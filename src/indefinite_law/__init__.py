@@ -12,9 +12,6 @@ from .sat import (
 )
 from .cdcl import CDCLResult, CDCLStats, solve_cdcl, verify_rup_proof
 from .matrix import MatrixInputs, MatrixResult, evaluate as evaluate_matrix
-from .qaoa import (
-    QAOAPathResult, enumerate_simple_paths, solve_qaoa_graph, solve_qaoa_paths,
-)
 
 __all__ = [
     "Action", "ActionEvaluation", "ConsensusReport", "IndefiniteLaw",
@@ -23,5 +20,4 @@ __all__ = [
     "solve_adaptive", "solve_dpll", "verify_assignment", "verify_unsat_proof",
     "CDCLResult", "CDCLStats", "solve_cdcl", "verify_rup_proof",
     "MatrixInputs", "MatrixResult", "evaluate_matrix",
-    "QAOAPathResult", "enumerate_simple_paths", "solve_qaoa_graph", "solve_qaoa_paths",
 ]
