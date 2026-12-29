@@ -2,38 +2,45 @@
 
 **A research implementation of an adaptive, probabilistic, validated problem-solving framework.**
 
-The project formalizes the proposed indefinite-law operator, written `*`, as a state-transition system. It explores adaptive method selection, estimated information gain per computational cost, probabilistic action selection, validation gates, feedback, and rate consensus.
+The project formalizes the proposed indefinite-law operator, written `*`, as a state-transition system. It explores adaptive method selection, estimated information gain per computational cost, probabilistic action selection, validation gates, feedback and rate consensus.
 
-> **Research boundary:** this repository does not claim a polynomial-time algorithm for arbitrary SAT, a proof of P = NP, or a universal solver. The probability policy is a heuristic. Any complexity claim must include the cost of method discovery, scoring, validation, and coordination.
+> **Research boundary:** this repository does not claim a polynomial-time algorithm for arbitrary SAT, a proof of P = NP, or a universal solver. The probability policy is a heuristic. Any complexity claim must include the cost of method discovery, scoring, validation and coordination.
 
 ## Current implementation
 
 - Immutable problem states, information-gain scoring, softmax action selection and mandatory validation.
 - CNF/DIMACS parser, DPLL with four branching heuristics, checked SAT witnesses and exhaustive UNSAT refutation trees.
 - Adaptive SAT solver, UNKNOWN node-budget status, benchmark runner and regression tests.
-- **Aura Scientific Lab:** safe mathematical expression evaluation, symbolic equation solving, classical physics calculations, chemical formula parsing and stoichiometric balancing, quantum statevector simulation, and a live WebSocket interface with a transparent AI Teacher.
+- **Aura Scientific Lab:** safe mathematical expression evaluation, symbolic equation solving, classical physics calculations, chemical formula parsing and stoichiometric balancing, classical quantum-statevector simulation, and a live WebSocket interface with a transparent rule-based AI Teacher.
+- **Research-paper interface:** an editorial paper-style workspace connecting the mathematical foundations to interactive quantum-circuit experiments, with responsive layout, circuit composition, complex-amplitude output and measurement probabilities.
 
 ## Install and test
 
-~~~bash
+```bash
 python -m pip install -e '.[dev,science,realtime]'
 pytest
-~~~
+```
 
 Start the local live engine:
 
-~~~bash
+```bash
 uvicorn indefinite_law.science.realtime:app --host 127.0.0.1 --port 8765
-~~~
+```
 
-Open `web/scientific-lab/index.html` through a local static HTTP server. Keep the unauthenticated development WebSocket bound to localhost; do not expose it publicly.
+Serve the browser interface in another terminal:
+
+```bash
+python -m http.server 8000 --directory web/scientific-lab
+```
+
+Open http://127.0.0.1:8000. Keep the unauthenticated development WebSocket bound to localhost; do not expose it publicly.
 
 ## Documentation
 
 - [Consolidated research documentation](documentation.md)
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md)
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md)
-- [Aura Scientific Lab](docs/SCIENTIFIC_LAB.md)
+- [Aura Scientific Lab and paper interface](docs/SCIENTIFIC_LAB.md)
 - [Benchmark harness](benchmarks/README.md)
 
 ## Research boundary
