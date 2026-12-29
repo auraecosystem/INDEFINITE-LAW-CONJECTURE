@@ -162,6 +162,8 @@ document.querySelector("#run-math").addEventListener("click", () => {
 document.querySelector("#expression").addEventListener("keydown", event => {
   if (event.key === "Enter") document.querySelector("#run-math").click();
 });
+document.querySelector("#export-records")?.addEventListener("click", exportExperimentRecords);
+updateRecordCount();
 updateTargets();
 renderGates();
 connect();
