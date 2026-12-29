@@ -52,3 +52,10 @@ Record exact inputs, units, assumptions, model versions, seeds, tolerances, data
 ## Connection to the Indefinite Law
 
 Scientific modules may be exposed as candidate Actions, but accepted transitions still require independent domain-specific ValidationResult checks. Adaptive selection scores are heuristics, not proof of correctness, novelty or polynomial-time complexity.
+
+
+## Automatic experiment records
+
+Every successful WebSocket computation now includes an `experiment_record` using the same `aura.experiment/1.0.0` schema as the browser ledger. The browser client stores these records in its own local storage and provides **Export run records** to download a JSON collection. Records are not uploaded to a server or synced across browsers. Export before clearing browser data; local storage can be unavailable or full.
+
+Automatic records preserve the submitted request as inputs, the observed engine result, Python/platform metadata, package version when installed, and measured dispatch runtime. Validation is always marked `not_checked`; automatic capture is not independent verification. The record classification is `exploratory`. The current WebSocket engine supports math, equations, physics, chemistry and its classical quantum simulator. It does not expose SAT or the separate QAOA solver through this endpoint, so those runs are not automatically captured here.
