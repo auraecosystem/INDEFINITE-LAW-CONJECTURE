@@ -126,7 +126,23 @@ def information_gain_bits(before_count: int, after_count: int) -> float:
         with localcontext() as context:
             context.prec = precision
             ratio = Decimal(delta) / Decimal(after_count)
-            natural_gain = (Decimal(1) + ratio).ln()
+            if ratio < Decimal("0.1"):
+                # A direct Decimal(1) + ratio would round back to 1 when ratio
+                # is far smaller than the active precision. Evaluate ln(1+x)
+                # by its alternating series without losing the leading term.
+                term = total = ratio
+                denominator = 2
+                tolerance = Decimal(1).scaleb(-precision + 5)
+                while True:
+                    term *= ratio
+                    contribution = term / denominator
+                    if contribution == 0 or abs(contribution) < abs(total) * tolerance:
+                        break
+                    total += -contribution if denominator % 2 == 0 else contribution
+                    denominator += 1
+                natural_gain = total
+            else:
+                natural_gain = (Decimal(1) + ratio).ln()
             return float(natural_gain / Decimal(2).ln())
     return (log(before_count) - log(after_count)) / log(2)
 
