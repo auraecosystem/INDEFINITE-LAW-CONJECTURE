@@ -10,7 +10,7 @@ The intended intuition is that a solver should not commit permanently to one met
 
 This is a research direction, not yet a theorem. To become a mathematical law, the proposal needs precise definitions, explicit assumptions, soundness and completeness proofs, and a complexity analysis that charges every operation—including choosing and validating a method.
 
-The repository currently implements general state-transition and adaptive-selection primitives. It does **not** implement a complete SAT solver, a formal proof checker for arbitrary UNSAT claims, or a proof of a polynomial-time bound.
+The repository implements general state-transition and adaptive-selection primitives plus a small CNF/DPLL SAT laboratory. The SAT engine produces checkable witnesses and exhaustive DPLL refutation trees for the instances it solves, but it is not an industrial solver and it establishes no polynomial-time bound.
 
 ## 2. The computational complexity setting
 
@@ -324,19 +324,20 @@ A disciplined research program can proceed in stages.
 - State and prove each action's answer-preservation condition.
 - Separate SAT, UNSAT, and UNKNOWN terminal outcomes.
 
-### Stage B — SAT baseline engine
-- Implement a CNF representation.
-- Implement a simple DPLL baseline with unit propagation.
-- Add independently checked SAT assignments.
-- Choose an UNSAT proof format and implement a sound proof checker before claiming certified UNSAT.
-- Record node counts, propagation counts, conflicts, proof sizes, memory, and wall-clock time.
+### Stage B — SAT baseline engine (initial implementation complete)
+- CNF representation and DIMACS parser are implemented.
+- DPLL with unit propagation and four fixed branching heuristics is implemented.
+- SAT assignments are checked against the original formula.
+- UNSAT results include exhaustive DPLL decision trees checked by a separate propagation routine.
+- A node budget returns UNKNOWN rather than UNSAT.
+- Node, decision, propagation, and conflict counters are recorded. Benchmark timing and policy-choice reporting are available.
 
-### Stage C — Adaptive policy
-- Add candidate action generation.
-- Estimate information gain and cost.
-- Add softmax and greedy selection policies.
-- Record predicted versus observed gain and cost.
-- Ensure failed validation rejects the transition and is logged.
+### Stage C — Adaptive policy (first experimental implementation complete)
+- Candidate branching heuristics are generated from each residual CNF state.
+- Heuristic scores estimate splitting usefulness and are treated as estimates, not exact information gain.
+- The IndefiniteLaw softmax policy selects a branch-variable heuristic at each search node.
+- DPLL still explores both truth values, so policy choice changes ordering without removing branches.
+- Predicted-versus-observed calibration and greedy-policy ablations remain future work.
 
 ### Stage D — Adversarial evaluation
 - Include random formulas and structured families such as pigeonhole formulas.
@@ -368,26 +369,30 @@ A proof of a universal claim must cover every input in its stated domain, not me
 ## 13. Current repository implementation
 
 The current codebase provides:
-- immutable WorkState records;
+- immutable WorkState records with recursively frozen built-in container representations;
 - candidate Action objects with estimated gain and cost;
-- information-gain calculation for positive exact counts;
-- gain-per-cost evaluation;
-- softmax action probabilities and random selection;
+- numerically stable information-gain calculation, including near-equal and very large exact counts;
+- standard softmax action probabilities with temperature-preserving scaling;
 - injected validation requiring both valid and answer_preserving;
-- state identity and iteration checks;
-- monotonicity checks when exact unresolved counts are supplied;
-- feedback and knowledge recording;
-- median/spread consensus reporting.
+- state identity and iteration checks, plus preservation of prior knowledge and feedback;
+- median/spread consensus reporting;
+- a CNF data model and strict DIMACS parser;
+- DPLL with unit propagation and first, maximum-occurrence, shortest-clause, and balanced-occurrence branching rules;
+- SAT witness verification against the original CNF;
+- exhaustive DPLL UNSAT refutation trees and a separate proof-checking propagation routine;
+- an UNKNOWN outcome when a configured node budget is exhausted;
+- an adaptive solver that uses the IndefiniteLaw softmax policy to select a branch heuristic per node;
+- a benchmark runner comparing fixed DPLL with adaptive selection.
 
 The current codebase does **not** yet provide:
-- a formal definition or computable representation of every possible unresolved set;
-- a SAT parser or complete SAT solver;
-- a proof-producing UNSAT engine and independently verified proof checker;
-- a universal action generator;
-- a proof of termination, completeness, or polynomial complexity;
+- a scalable industrial SAT solver or CDCL implementation;
+- DRAT/LRAT or resolution proof production;
+- a large standard benchmark corpus or differential verification against independent solvers;
+- a universal action generator for arbitrary computational problems;
+- a proof of a polynomial worst-case bound for arbitrary SAT;
 - a theorem establishing P = NP or P != NP.
 
-The example validator in the README is deliberately illustrative. It returns an accepted result to demonstrate the API; it must not be used as evidence of correctness.
+The example validator in the README remains deliberately illustrative. It returns an accepted result to demonstrate the generic API; it must not be used as evidence of correctness. The SAT engine uses domain-specific checks instead.
 
 ## 14. Open questions
 
@@ -396,7 +401,7 @@ The example validator in the README is deliberately illustrative. It returns an 
 3. What is the precise semantic definition of the unresolved search space?
 4. Can useful information gain be estimated without solving an equally hard problem?
 5. Which invariants guarantee that every accepted transformation preserves the original answer?
-6. How are SAT and UNSAT certificates represented and independently checked?
+6. How can the current DPLL refutation certificates be cross-checked and extended to standard formats such as DRAT/LRAT?
 7. Can the policy guarantee progress, or can it cycle among equivalent states?
 8. What assumptions make the method complete?
 9. Is the claimed bound deterministic, expected, high-probability, average-case, or restricted to a special input family?
