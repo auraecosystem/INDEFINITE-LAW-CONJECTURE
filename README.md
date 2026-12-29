@@ -2,9 +2,9 @@
 
 **A research implementation of an adaptive, probabilistic, validated problem-solving framework.**
 
-The project formalizes the proposed indefinite-law operator, written `*`, as a state-transition system. It explores adaptive method selection, estimated information gain per computational cost, probabilistic action selection, validation gates, feedback, and rate consensus.
+The project formalizes the proposed indefinite-law operator, written `*`, as a state-transition system. It explores adaptive method selection, estimated information gain per computational cost, probabilistic action selection, validation gates, feedback and rate consensus.
 
-> **Research boundary:** this repository does not claim a polynomial-time algorithm for arbitrary SAT, a proof of P = NP, or a universal solver. The probability policy is a heuristic. Any complexity claim must include the cost of method discovery, scoring, validation, and coordination.
+> **Research boundary:** this repository does not claim a polynomial-time algorithm for arbitrary SAT, a proof of P = NP, or a universal solver. The probability policy is a heuristic. Any complexity claim must include the cost of method discovery, scoring, validation and coordination.
 
 ## Current implementation
 
@@ -26,8 +26,8 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 
 ## Install and test
 
-~~~bash
-python -m pip install -e ".[dev]"
+```bash
+python -m pip install -e '.[dev,science,realtime]'
 pytest
 ~~~
 
