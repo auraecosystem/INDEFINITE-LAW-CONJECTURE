@@ -404,7 +404,7 @@ def solve_cdcl(
         locked = {reason for reason in reasons.values() if reason is not None}
         candidates = [
             index for index in range(original_count, len(clauses))
-            if active[index] and index not in locked and len(clauses[index]) > 2
+            if active[index] and index not in locked and len(clauses[index]) >= 2
         ]
         if len(candidates) < 2:
             return
