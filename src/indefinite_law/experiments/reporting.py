@@ -35,18 +35,23 @@ def export_results(records: list[Mapping], output_dir: str | Path) -> dict[str, 
 
 def export_latex(summary: Mapping[str, Mapping[str, Mapping]], *, metric: str = "test_accuracy", caption: str = "Experimental results", label: str = "tab:experimental-results") -> str:
     """Return a LaTeX table with mean, sample standard deviation and run count."""
+    row_end = chr(92) * 2
     rows = []
     for experiment, metrics in summary.items():
         if metric not in metrics:
             continue
         stats = metrics[metric]
         escaped = experiment.replace("_", r"\_").replace("%", r"\%").replace("&", r"\&")
-        rows.append(f"{escaped} & {stats['mean']:.3f} $\\pm$ {stats['std']:.3f} & {stats['n']} \\\\")
+        rows.append("{} & {:.3f} $\\pm$ {:.3f} & {} {}".format(escaped, stats["mean"], stats["std"], stats["n"], row_end))
     body = "\n".join(rows) if rows else "% No matching metric records"
     metric_name = metric.replace("_", r"\_")
-    return ("\\begin{table}[ht]\n\\centering\n" + f"\\caption{{{caption}}}\n\\label{{{label}}}\n" +
-            "\\begin{tabular}{lrr}\n\\hline\n" + f"Experiment & {metric_name} (mean $\\pm$ SD) & $n$ \\\\\n" +
-            "\\hline\n" + body + "\n\\hline\n\\end{tabular}\n\\end{table}\n")
+    parts = [
+        "\\begin{table}[ht]", "\\centering", "\\caption{" + caption + "}",
+        "\\label{" + label + "}", "\\begin{tabular}{lrr}", "\\hline",
+        "Experiment & " + metric_name + " (mean $\\pm$ SD) & $n$ " + row_end,
+        "\\hline", body, "\\hline", "\\end{tabular}", "\\end{table}", ""
+    ]
+    return "\n".join(parts)
 
 def plot_learning_curves(histories: list[Mapping[str, list[float]]], output_path: str | Path) -> str:
     """Plot mean learning curves with plus/minus one sample SD band."""
