@@ -1,4 +1,5 @@
 import { saveEngineRun } from "./experiment-ledger.js";
+import { mountSatLab } from "./sat-lab.js";
 const params = new URLSearchParams(location.search);
 const engineUrl = params.get("engine") || `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.hostname || "127.0.0.1"}:8765/ws`;
 const statusEl = document.querySelector("#connection");
@@ -36,6 +37,7 @@ function connect() {
       if (message.request_type === "quantum") resultEl.textContent = message.error || "Simulation failed.";
       return;
     }
+    document.dispatchEvent(new CustomEvent("aura:engine-response", { detail: message }));
     if (message.type === "quantum") renderQuantum(message.result);
     if (message.type === "math") document.querySelector("#math-result").textContent = String(message.result);
     renderTeacher(message.teacher);
@@ -56,6 +58,9 @@ function send(payload) {
   socket.send(JSON.stringify(request));
   return true;
 }
+document.addEventListener("aura:engine-request", event => {
+  if (event.detail && typeof event.detail === "object") send(event.detail);
+});
 function renderTeacher(teacher = {}) {
   const lines = [teacher.explanation, teacher.result_interpretation, teacher.next_step, teacher.limitations].filter(Boolean);
   teacherEl.textContent = lines.join("\n\n") || "Calculation complete. Check the assumptions and validate independently.";
@@ -175,3 +180,4 @@ document.querySelector("#expression").addEventListener("keydown", event => {
 updateTargets();
 renderGates();
 connect();
+mountSatLab();
