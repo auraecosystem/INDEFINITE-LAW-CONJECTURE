@@ -92,6 +92,7 @@ Read [Future-Aware Quantum Vision](docs/FUTURE_AWARE_QUANTUM_VISION.md) for the 
 - [Consolidated research documentation](documentation.md) — unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, hypotheses, and experiments.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificates, adaptive branching, and benchmarks.
+- [CDCL engine](docs/CDCL_EXPERIMENTS.md) — first-UIP learning, backjumping, restarts, and RUP proofs.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
 
 ## Aura extension formats
