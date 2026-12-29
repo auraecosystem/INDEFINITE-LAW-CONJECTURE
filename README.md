@@ -24,7 +24,8 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - A watched-literal CDCL backend with first-UIP conflict analysis, VSIDS-style activity, phase saving, non-chronological backjumping, and optional geometric restarts.
 - Learned-clause database reduction that protects active reason clauses and retains a complete RUP proof trace.
 - Deletion-free RUP proof traces for CDCL UNSAT results, with strict DRUP text export and an optional external drat-trim verification hook.
-- A benchmark runner comparing fixed DPLL, adaptive DPLL, and CDCL, including proof-size metrics.
+- A benchmark runner comparing fixed DPLL, adaptive DPLL, and watched-literal CDCL, including proof-size metrics.
+- A manifest-driven SAT Competition corpus runner with independent PySAT/Glucose3 differential checks and per-instance SHA-256 provenance.
 - Human–Matrix Atlas signal-model sandbox with validated normalized inputs and tests.
 
 ## Install and test
@@ -111,7 +112,7 @@ The catalog defines proposed file contracts. It does not claim that a general Au
 
 1. Differential-test SAT witnesses and UNSAT certificates against independent solver/checker implementations.
 2. Expand from the current RUP subset to full DRAT/LRAT support and validate emitted proofs with external checkers.
-3. Build a larger held-out benchmark corpus, including structured and adversarial instances.
+3. Expand the manifest-driven benchmark corpus with licensed, held-out SAT Competition instances.
 4. Calibrate predicted information gain and cost against observed outcomes.
 5. Compare fixed, random, greedy, and adaptive policies over repeated seeds.
 6. Prove or reject each claimed invariant and complexity bound.
