@@ -19,6 +19,7 @@ quantum = ["numpy>=1.26", "scipy>=1.11", "qiskit>=1.0"]
 realtime = ["fastapi>=0.110", "uvicorn[standard]>=0.27"]
 tracking = ["wandb>=0.17"]
 plots = ["matplotlib>=3.8"]
+verification = ["python-sat>=1.8.dev13"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
