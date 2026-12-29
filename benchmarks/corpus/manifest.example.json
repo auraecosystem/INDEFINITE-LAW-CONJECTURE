@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "corpus_name": "SAT Competition local evaluation set",
+  "source": "https://satcompetition.github.io/",
+  "instances": [
+    {
+      "path": "instances/replace-with-instance.cnf",
+      "source": "Record the official archive or benchmark ID here",
+      "track": "SAT or UNSAT track"
+    }
+  ]
+}
