@@ -2,7 +2,10 @@ import random
 
 import pytest
 
-from indefinite_law import CNF, SATStatus, solve_cdcl, verify_assignment, verify_rup_proof
+from indefinite_law import (
+    CNF, SATStatus, export_drup_proof, parse_drup_proof, run_external_drat_trim,
+    solve_cdcl, verify_assignment, verify_drup_text, verify_rup_proof, write_drup_proof,
+)
 
 
 def brute_force(cnf):
@@ -103,3 +106,71 @@ def test_cdcl_matches_brute_force_on_seeded_small_formulas():
 def test_restart_interval_must_be_positive():
     with pytest.raises(ValueError, match="restart_interval"):
         solve_cdcl(CNF(0, ()), restart_interval=0)
+
+
+def pigeonhole_formula(pigeons, holes):
+    variables = lambda pigeon, hole: pigeon * holes + hole + 1
+    clauses = []
+    for pigeon in range(pigeons):
+        clauses.append(tuple(variables(pigeon, hole) for hole in range(holes)))
+        for left in range(holes):
+            for right in range(left + 1, holes):
+                clauses.append((-variables(pigeon, left), -variables(pigeon, right)))
+    for hole in range(holes):
+        for left in range(pigeons):
+            for right in range(left + 1, pigeons):
+                clauses.append((-variables(left, hole), -variables(right, hole)))
+    return CNF(pigeons * holes, tuple(clauses))
+
+
+def test_watched_literal_propagation_and_vsids_are_active():
+    cnf = CNF(3, ((-1, -2, 3), (-1, -2, -3)))
+    result = solve_cdcl(cnf)
+    assert result.status is SATStatus.SAT
+    assert result.stats.watched_literal_checks > 0
+    assert result.stats.activity_bumps > 0
+
+
+def test_learned_clause_reduction_preserves_unsat_proof():
+    cnf = pigeonhole_formula(4, 3)
+    result = solve_cdcl(cnf, restart_interval=8, reduce_interval=1)
+    assert result.status is SATStatus.UNSAT
+    assert result.stats.learned_clauses > 1
+    assert result.stats.clause_deletions > 0
+    assert verify_rup_proof(cnf, result.proof)
+
+
+def test_drup_export_roundtrip_and_file_write(tmp_path):
+    cnf = CNF(2, ((1, 2), (1, -2), (-1, 2), (-1, -2)))
+    result = solve_cdcl(cnf)
+    assert result.status is SATStatus.UNSAT
+    text = export_drup_proof(result.proof)
+    assert parse_drup_proof(text) == result.proof
+    assert verify_drup_text(cnf, text)
+    target = write_drup_proof(cnf, result.proof, tmp_path / "proof.drup")
+    assert target.read_text(encoding="ascii") == text
+
+
+def test_drup_parser_rejects_malformed_and_incomplete_traces():
+    assert not verify_drup_text(CNF(1, ((1,),)), "1\n")
+    assert not verify_drup_text(CNF(1, ((1,),)), "x 0\n")
+    assert not verify_drup_text(CNF(1, ((1,),)), "1 0 0\n")
+
+
+def test_external_checker_absence_is_not_reported_as_success(tmp_path):
+    result = run_external_drat_trim(
+        tmp_path / "formula.cnf", tmp_path / "proof.drup",
+        executable="definitely-not-installed-drat-trim",
+    )
+    assert result["available"] is False
+    assert result["verified"] is None
+
+
+def test_cdcl_rejects_invalid_clause_reduction_interval():
+    with pytest.raises(ValueError, match="reduce_interval"):
+        solve_cdcl(CNF(0, ()), reduce_interval=0)
+
+
+def test_cdcl_rejects_invalid_activity_decay():
+    with pytest.raises(ValueError, match="activity_decay"):
+        solve_cdcl(CNF(0, ()), activity_decay=1.0)
