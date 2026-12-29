@@ -13,6 +13,7 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - Adaptive SAT solver, UNKNOWN node-budget status, benchmark runner and regression tests.
 - **Aura Scientific Lab:** safe mathematical expression evaluation, symbolic equation solving, classical physics calculations, chemical formula parsing and stoichiometric balancing, classical quantum-statevector simulation, and a live WebSocket interface with a transparent rule-based AI Teacher.
 - **Research-paper interface:** an editorial paper-style workspace connecting the mathematical foundations to interactive quantum-circuit experiments, with responsive layout, circuit composition, complex-amplitude output and measurement probabilities.
+- **Reproducible experiment pipeline:** deterministic seed handling, JSONL run records, controlled CPU parallelism, ablation generation, mean/sample-standard-deviation summaries, CSV/JSON/LaTeX exports, optional W&B tracking and learning-curve plots.
 
 ## Install and test
 
@@ -20,6 +21,14 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 python -m pip install -e '.[dev,science,realtime]'
 pytest
 ```
+
+Optional experiment integrations:
+
+```bash
+python -m pip install -e '.[tracking,plots]'
+```
+
+Read [the experiment pipeline guide](docs/EXPERIMENTS.md) for callback contracts, ablation studies, artifact formats and scientific reporting requirements.
 
 Start the local live engine:
 
@@ -41,6 +50,7 @@ Open http://127.0.0.1:8000. Keep the unauthenticated development WebSocket bound
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md)
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md)
 - [Aura Scientific Lab and paper interface](docs/SCIENTIFIC_LAB.md)
+- [Reproducible experiment pipeline](docs/EXPERIMENTS.md)
 - [Benchmark harness](benchmarks/README.md)
 
 ## Research boundary
