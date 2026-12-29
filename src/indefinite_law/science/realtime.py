@@ -1,5 +1,6 @@
 """Optional FastAPI WebSocket server. Install with indefinite-law[realtime]."""
 import json
+from time import perf_counter
 from fastapi import FastAPI,WebSocket,WebSocketDisconnect
 from .math_engine import evaluate_expression,solve_equations
 from .physics import kinetic_energy,potential_energy,force,vector_angle
@@ -49,7 +50,17 @@ async def ws(socket:WebSocket):
             try:
                 message=json.loads(await socket.receive_text())
                 if not isinstance(message,dict): raise ValueError("request must be a JSON object")
-                response=dispatch(message)
-            except Exception as exc: response={"type":"error","error":str(exc)}
+                started = perf_counter()
+                response = dispatch(message)
+                response["request_id"] = message.get("request_id")
+                response["runtime_ms"] = round((perf_counter() - started) * 1000, 3)
+            except Exception as exc:
+                response = {
+                    "type": "error",
+                    "error": str(exc),
+                    "request_id": message.get("request_id") if isinstance(message, dict) else None,
+                    "request_type": message.get("type") if isinstance(message, dict) else None,
+                    "runtime_ms": round((perf_counter() - started) * 1000, 3) if "started" in locals() else None,
+                }
             await socket.send_json(response)
     except WebSocketDisconnect: return
