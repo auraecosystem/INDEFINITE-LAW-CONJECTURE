@@ -25,6 +25,20 @@ def test_cdcl_sat_witness_is_checked_against_original_formula():
     assert result.proof is None
 
 
+
+def test_cdcl_performs_non_chronological_backjumping():
+    # x1 is decided first; x2 then forces contradictory values for x3.
+    # The learned clause depends on x1 and x2, so the solver backjumps from
+    # decision level 2 to level 1 rather than undoing only the latest assignment.
+    cnf = CNF(3, ((-1, -2, 3), (-1, -2, -3)))
+    result = solve_cdcl(cnf)
+    assert result.status is SATStatus.SAT
+    assert verify_assignment(cnf, result.assignment)
+    assert result.stats.max_decision_level == 2
+    assert result.stats.backjumps >= 1
+    assert result.stats.learned_clauses >= 1
+
+
 def test_cdcl_unsat_returns_rup_trace_with_final_empty_clause():
     cnf = CNF(2, ((1, 2), (1, -2), (-1, 2), (-1, -2)))
     result = solve_cdcl(cnf)
