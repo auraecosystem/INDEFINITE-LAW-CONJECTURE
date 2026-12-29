@@ -1,7 +1,7 @@
 """Stoichiometry tools. Balancing does not predict reaction feasibility or safety."""
 import re
 from collections import defaultdict
-TOKEN=re.compile(r"([A-Z][a-z]?|\\(|\\)|\\d+)")
+TOKEN=re.compile(r"([A-Z][a-z]?|\(|\)|\d+)")
 def parse_formula(formula):
     tokens=TOKEN.findall(formula)
     if not tokens or "".join(tokens)!=formula: raise ValueError(f"malformed formula: {formula}")
