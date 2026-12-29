@@ -2,47 +2,61 @@
 
 ## Scope
 
-The repository contains a CDCL backend, solve_cdcl, alongside the original DPLL implementation. It is a compact Python research implementation using full-clause scans for propagation, not a production SAT solver.
+The repository contains a compact experimental CDCL backend alongside DPLL. The current implementation adds watched-literal propagation, VSIDS-style activity, phase saving, first-UIP conflict analysis, non-chronological backjumping, optional geometric restarts, and learned-clause reduction. It remains a research prototype, not a production SAT solver.
 
-## Algorithm
+## Watched-literal propagation
 
-The implementation includes:
+Each non-unit clause watches two literals. When a watched literal becomes false, propagation scans only that literal's watch list. It attempts to move the watch to another literal that is not false. If no replacement exists, the other watched literal either satisfies the clause, becomes a unit implication, or establishes a conflict. Unit clauses are enqueued at decision level zero.
 
-1. Unit propagation over original and learned clauses.
-2. Decision-level tracking and an implication trail.
-3. First-UIP conflict analysis using resolution over reason clauses.
-4. Learned asserting clauses.
-5. Non-chronological backtracking to the highest decision level among the learned clause's non-asserting literals.
-6. Optional geometric restarts. The initial conflict interval doubles after each restart; learned clauses are retained.
-7. A decision budget that returns UNKNOWN, never UNSAT.
+The implementation records watched-literal checks and propagation counts. The watch data structure uses Python sets and lists; it is designed for clarity and correctness experiments rather than maximum throughput.
 
-The branch heuristic is deterministic maximum occurrence over unresolved original clauses, with configurable initial polarity. Watched literals, VSIDS/activity decay, phase saving, clause deletion, preprocessing, XOR reasoning, and parallel search are not implemented.
+## Branching and activity
 
-## UNSAT proof trace
+Variables encountered during conflict analysis receive activity bumps. The activity increment is divided by the configured decay factor after each conflict, giving frequently relevant variables priority over time. Ties use current unresolved occurrence counts and then variable index. The solver saves the last assigned phase when backtracking and reuses it on the next decision.
 
-Each learned clause is checked as RUP (reverse unit propagation): temporarily assume the negation of every literal in the proposed clause, then run unit propagation against the original CNF and all earlier additions. The step is valid only if propagation reaches a contradiction.
+This is a VSIDS-style heuristic, not a claim of exact equivalence with MiniSat/Glucose implementations. The activity model and phase policy are configurable only through the exposed decay and initial-polarity arguments.
 
-For an UNSAT result, the final addition must be the empty clause. The exported verify_rup_proof independently replays every RUP step. This is a DRUP-style, deletion-free RUP trace; it is not a full DRAT or LRAT implementation and does not support RAT additions or deletion records.
+## Learned-clause database reduction
 
-The checker and solver are separate routines, but they share the immutable CNF representation and Python runtime. For stronger assurance, cross-check traces with an established external proof checker and differential-test solver results against independent SAT implementations.
+Set `reduce_interval` to trigger periodic reductions after learned-clause additions. Original input clauses and currently locked reason clauses are never removed. Eligible learned clauses are ranked by literal-block distance (LBD) and width; the weaker half is removed from the active search database. The full RUP proof trace is retained independently, so deleting a search clause does not delete its derivation from the certificate.
 
-## Reproducible usage
+## UNSAT proof trace and external checker
+
+The solver emits a deletion-free RUP trace. Each learned clause is a RUP consequence of the original CNF plus previous proof additions. The final proof addition is the empty clause.
+
+The API supports:
+- `export_drup_proof`: serialize a trace as zero-terminated DRUP lines;
+- `parse_drup_proof` and `verify_drup_text`: parse and independently replay a DRUP text trace;
+- `write_drup_proof`: validate and write a proof file;
+- `run_external_drat_trim`: optionally invoke an installed `drat-trim` binary.
+
+External checking is not bundled or assumed. If the executable is absent, the result is `available=false, verified=null`; this must not be reported as a pass. When available, the checker is run without a shell, with a timeout, and its exit status and bounded output are recorded. This is DRUP/RUP interoperability, not full DRAT or LRAT support.
+
+## Usage
 
 ~~~python
 from indefinite_law import CNF, SATStatus, solve_cdcl, verify_rup_proof
 
 formula = CNF(2, ((1, 2), (1, -2), (-1, 2), (-1, -2)))
-result = solve_cdcl(formula, restart_interval=32)
+result = solve_cdcl(formula, restart_interval=32, reduce_interval=100)
 if result.status is SATStatus.UNSAT:
     assert verify_rup_proof(formula, result.proof)
 ~~~
 
-Use node_limit to cap decisions. Use restart_interval to enable restarts; the interval grows geometrically. CDCLStats reports decisions, propagations, conflicts, learned clauses, backjumps, restarts, and maximum decision level.
+Export a proof for an external checker:
 
-## Numerical correction
+~~~python
+from indefinite_law import write_drup_proof, run_external_drat_trim
 
-The shared information-gain function uses high-precision decimal arithmetic for near-equal large integer counts. A short alternating series preserves tiny ratios such as 2 / 10**324 without losing them when adding them to Decimal(1). The final result is a Python float, so values below the representable subnormal range necessarily round to zero.
+proof_file = write_drup_proof(formula, result.proof, "artifacts/formula.drup")
+external = run_external_drat_trim("formula.cnf", proof_file)
+print(external)
+~~~
 
-## Research boundary
+A decision budget returns UNKNOWN, never UNSAT. CDCLStats records decisions, propagations, conflicts, learned clauses, backjumps, restarts, maximum decision level, watched-literal checks, clause deletions, maximum active clauses, and activity bumps.
 
-CDCL is a complete SAT-search method when run without a resource limit, but this implementation does not establish a polynomial worst-case bound. Learned clauses can grow substantially; RUP trace length and checking cost must be counted. Better branch ordering, adaptive policies, and restarts can improve empirical performance without implying P = NP. The P-versus-NP question remains open.
+## Complexity and limitations
+
+Watched literals reduce unnecessary propagation scans in practice, but do not change the worst-case exponential complexity of DPLL/CDCL search. VSIDS and restarts are heuristics. Learned clauses may grow large, and proof traces may be exponential. Clause reduction trades memory for future propagation strength; it does not reduce the already emitted proof trace.
+
+The implementation still omits clause minimization, sophisticated activity rescaling, preprocessing, inprocessing, XOR reasoning, parallel search, and full DRAT/LRAT proof systems. Use established SAT Competition instances and independent solver/checker implementations before making broad performance claims. P versus NP remains open.
