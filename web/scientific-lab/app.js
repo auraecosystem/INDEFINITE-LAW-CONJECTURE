@@ -1,3 +1,5 @@
+import { saveEngineRun } from "./experiment-ledger.js";
+import { mountSatLab } from "./sat-lab.js";
 const params = new URLSearchParams(location.search);
 const engineUrl = params.get("engine") || `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.hostname || "127.0.0.1"}:8765/ws`;
 const statusEl = document.querySelector("#connection");
@@ -8,6 +10,7 @@ const gates = [];
 let socket;
 let reconnectTimer;
 let reconnectDelay = 1200;
+const pendingRequests = new Map();
 
 function setStatus(label, connected = false) {
   statusEl.textContent = label;
@@ -24,6 +27,12 @@ function connect() {
     let message;
     try { message = JSON.parse(event.data); }
     catch { teacherEl.textContent = "The local engine returned an unreadable response."; return; }
+    const pending = pendingRequests.get(message.request_id);
+    if (pending) {
+      saveEngineRun({ request: pending.request, response: message, elapsedMs: performance.now() - pending.startedAt });
+      pendingRequests.delete(message.request_id);
+    }
+    document.dispatchEvent(new CustomEvent("aura:engine-response", { detail: message }));
     if (message.type === "error") {
       teacherEl.textContent = message.error || "The engine rejected this request.";
       if (message.request_type === "quantum") resultEl.textContent = message.error || "Simulation failed.";
@@ -43,9 +52,15 @@ function send(payload) {
     teacherEl.textContent = "The local engine is offline. Start the FastAPI service, then retry.";
     return false;
   }
-  socket.send(JSON.stringify(payload));
+  const requestId = crypto.randomUUID ? crypto.randomUUID() : `aura-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const request = { ...payload, request_id: requestId };
+  pendingRequests.set(requestId, { request: payload, startedAt: performance.now() });
+  socket.send(JSON.stringify(request));
   return true;
 }
+document.addEventListener("aura:engine-request", event => {
+  if (event.detail && typeof event.detail === "object") send(event.detail);
+});
 function renderTeacher(teacher = {}) {
   const lines = [teacher.explanation, teacher.result_interpretation, teacher.next_step, teacher.limitations].filter(Boolean);
   teacherEl.textContent = lines.join("\n\n") || "Calculation complete. Check the assumptions and validate independently.";
@@ -165,3 +180,4 @@ document.querySelector("#expression").addEventListener("keydown", event => {
 updateTargets();
 renderGates();
 connect();
+mountSatLab();

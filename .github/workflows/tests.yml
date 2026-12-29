@@ -13,9 +13,10 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
-      - run: python -m pip install -e ".[dev,science,realtime,quantum]"
+      - run: python -m pip install -e ".[dev,science,realtime,quantum,verification]"
       - run: pytest
-      - run: python benchmarks/compare.py examples/sat_simple.cnf examples/unsat_branch.cnf
+      - run: python benchmarks/compare.py examples/sat_simple.cnf examples/unsat_branch.cnf --restart-interval 1 --reduce-interval 1 --proof-dir artifacts/drup
+      - run: python benchmarks/run_corpus.py benchmarks/corpus/smoke_manifest.json --output artifacts/corpus-smoke.json
       - run: python examples/qaoa_path_selection.py
       - name: Generate P vs NP evidence artifacts
         run: python examples/pvsnp_research.py examples/sat_simple.cnf --seed 21 --trials 12 --output-dir artifacts/pvsnp
@@ -25,3 +26,14 @@ jobs:
           name: pvsnp-evidence
           path: artifacts/pvsnp/
           if-no-files-found: error
+
+  scheme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Guile
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y guile-3.0
+      - name: Run finite Scheme proof-obligation harness
+        run: guile --r7rs scheme/test-harness.scm
