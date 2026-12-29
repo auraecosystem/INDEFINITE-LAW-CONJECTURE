@@ -47,10 +47,12 @@ async def ws(socket:WebSocket):
     await socket.accept()
     try:
         while True:
-            started = perf_counter()
             message = None
+            started = None
             try:
-                message=json.loads(await socket.receive_text())
+                raw_message = await socket.receive_text()
+                started = perf_counter()
+                message=json.loads(raw_message)
                 if not isinstance(message,dict): raise ValueError("request must be a JSON object")
                 response = dispatch(message)
                 response["request_id"] = message.get("request_id")
@@ -61,7 +63,7 @@ async def ws(socket:WebSocket):
                     "error": str(exc),
                     "request_id": message.get("request_id") if isinstance(message, dict) else None,
                     "request_type": message.get("type") if isinstance(message, dict) else None,
-                    "runtime_ms": round((perf_counter() - started) * 1000, 3),
+                    "runtime_ms": round((perf_counter() - started) * 1000, 3) if started is not None else None,
                 }
             await socket.send_json(response)
     except WebSocketDisconnect: return
