@@ -155,16 +155,21 @@ class IndefiniteLaw:
 
     @staticmethod
     def evaluate(actions: Iterable[Action]) -> list[ActionEvaluation]:
-        return [ActionEvaluation(a, a.estimated_information_gain / a.estimated_cost) for a in actions]
+        evaluations = []
+        for action in actions:
+            efficiency = action.estimated_information_gain / action.estimated_cost
+            if not isfinite(efficiency):
+                raise ValueError(f"estimated efficiency for {action.name!r} is not finite")
+            evaluations.append(ActionEvaluation(action, efficiency))
+        return evaluations
 
     def probabilities(self, actions: Sequence[Action]) -> list[float]:
         if not actions:
             raise ValueError("at least one candidate action is required")
         scores = [e.efficiency for e in self.evaluate(actions)]
-        # Standard softmax: preserve score differences and temperature semantics.
-        logits = [score / self.temperature for score in scores]
-        peak = max(logits)
-        weights = [exp(value - peak) for value in logits]
+        # Subtract the maximum score before scaling: stable standard softmax.
+        peak = max(scores)
+        weights = [exp((score - peak) / self.temperature) for score in scores]
         total = sum(weights)
         return [weight / total for weight in weights]
 
