@@ -5,13 +5,14 @@ from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 import platform
 import uuid
-from typing import Mapping
+from collections.abc import Mapping
+from typing import Any
 
 
 SCHEMA = "aura.experiment/1.0.0"
 
 
-def build_engine_record(request: Mapping, response: Mapping, *, runtime_ms: float) -> dict:
+def build_engine_record(request: Mapping, response: Any, *, runtime_ms: float) -> dict:
     """Build a ledger-compatible record; creation does not imply independent validation."""
     domain = str(request.get("type", "computation"))
     labels = {
@@ -25,6 +26,7 @@ def build_engine_record(request: Mapping, response: Mapping, *, runtime_ms: floa
         package_version = version("indefinite-law")
     except PackageNotFoundError:
         package_version = "source-checkout"
+    observed_result = dict(response) if isinstance(response, Mapping) else {"value": response}
     record = {
         "schema": SCHEMA,
         "record_id": str(uuid.uuid4()),
@@ -42,7 +44,7 @@ def build_engine_record(request: Mapping, response: Mapping, *, runtime_ms: floa
                 "implementation": platform.python_implementation(),
                 "platform": platform.platform(),
             },
-            "observed_result": dict(response),
+            "observed_result": observed_result,
             "runtime_ms": max(0.0, float(runtime_ms)),
             "random_seed": request.get("seed"),
             "validation": {
