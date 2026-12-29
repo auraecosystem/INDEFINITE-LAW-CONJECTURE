@@ -22,4 +22,4 @@ python benchmarks/run_corpus.py benchmarks/corpus/manifest.json \
 
 The runner compares the experimental solver with PySAT's Glucose3 implementation. It independently verifies every SAT assignment or RUP UNSAT proof before marking a certificate verified. UNKNOWN is kept distinct and is not counted as agreement or disagreement. Results include instance SHA-256 hashes, solver status, elapsed time, and CDCL counters.
 
-The sample manifest is a template, not a bundled benchmark corpus. No performance claim should be made until a named, licensed, versioned collection has been evaluated and the full manifest/results are published.
+The sample manifest is a template, not a bundled benchmark corpus. The CI smoke manifest uses two tiny repository-owned formulas solely to exercise the runner. No performance claim should be made until a named, licensed, versioned collection has been evaluated and the full manifest/results are published.
