@@ -22,13 +22,23 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - A node budget that returns UNKNOWN rather than an unsupported UNSAT result.
 - An adaptive SAT solver using the IndefiniteLaw softmax policy to select branch heuristics while still exploring both truth values.
 - A benchmark runner for fixed DPLL versus adaptive selection.
-- Regression tests for numerical stability, immutable state snapshots, CNF parsing, SAT witnesses, UNSAT proofs, and adaptive behavior.
+- A gate-level QAOA path-selection experiment using a one-hot QUBO, RZ/RZZ cost layers, and an RX mixer.
+- Regression tests for numerical stability, immutable state snapshots, CNF parsing, SAT witnesses, UNSAT proofs, adaptive behavior, and QAOA circuit construction.
 
 ## Install and test
+
+Core package and SAT experiments:
 
 ~~~bash
 python -m pip install -e ".[dev]"
 pytest
+~~~
+
+Optional QAOA simulator dependencies:
+
+~~~bash
+python -m pip install -e ".[dev,quantum]"
+python examples/qaoa_path_selection.py
 ~~~
 
 ## Minimal example
@@ -64,6 +74,7 @@ The example validator is intentionally illustrative. A production application mu
 - [Consolidated research documentation](documentation.md) — the unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, research hypotheses, and experimental program.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificate checking, adaptive branching, and benchmark methodology.
+- [QAOA path-selection experiment](docs/QAOA_PATH_SELECTION.md) — QUBO derivation, gate-level circuit, optimizer, output interpretation, and limitations.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
 
 ## Roadmap
@@ -74,6 +85,7 @@ The example validator is intentionally illustrative. A production application mu
 4. Calibrate predicted information gain and cost against observed outcomes.
 5. Compare fixed, random, greedy, and adaptive policies over repeated seeds.
 6. Prove or reject each claimed invariant and complexity bound.
+7. Compare QAOA distributions and runtime against exact classical enumeration and other classical optimizers across larger path-selection instances.
 
 ## License
 
