@@ -121,3 +121,26 @@ The catalog defines proposed file contracts. It does not claim that a general Au
 ## License
 
 MIT
+
+
+## Original Indefinite-Law QAOA model
+
+The repository also includes the explicit six-qubit, p=2 Ising model with the
+original six Z coefficients and all 15 ZZ couplings. It is implemented in
+`src/indefinite_law/qaoa_model.py`, with a runnable example at
+`examples/indefinite_law_qaoa_model.py` and regression tests in
+`tests/test_qaoa_model.py`.
+
+Run it with:
+
+```bash
+python -m pip install -e '.[quantum]'
+python examples/indefinite_law_qaoa_model.py
+```
+
+See [the model specification](docs/INDEFINITE_LAW_QAOA_MODEL.md) for the
+logical-qubit mapping, Hamiltonian, circuit layout, measurement bit-order
+convention, and simulation limitations. This is an exact statevector
+simulation with classical COBYLA angle optimization, not evidence of quantum
+advantage. The earlier graph-derived path-cost QAOA example remains available
+as a separate experiment.
