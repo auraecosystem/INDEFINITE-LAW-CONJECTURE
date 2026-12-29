@@ -21,3 +21,16 @@ The CDCL report includes decisions, propagations, conflicts, learned clauses, ba
 Use multiple seeds for adaptive DPLL and compare distributions, not a single best run. Keep hardware, resource limits, and formula sets identical. The bundled formulas are tiny correctness smoke tests, not evidence of general performance gains.
 
 For research-grade evaluation, use held-out SAT Competition benchmark instances, record solver versions and machine details, and cross-check exported RUP traces with an established external proof checker. Do not interpret lower runtime on toy examples as a worst-case complexity result.
+
+
+## Independent corpus runner
+
+For a local, manifest-listed DIMACS corpus, see [corpus setup](corpus/README.md). Install `.[verification]` and run:
+
+~~~bash
+python benchmarks/run_corpus.py benchmarks/corpus/manifest.json \
+  --restart-interval 100 --reduce-interval 200 \
+  --output artifacts/sat-competition-results.json
+~~~
+
+The CI uses `benchmarks/corpus/smoke_manifest.json` with two tiny repository-owned fixtures. It checks that the manifest runner agrees with PySAT Glucose3 and verifies its certificates. This smoke corpus is not a performance dataset.
