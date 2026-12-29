@@ -92,6 +92,8 @@ Read [Future-Aware Quantum Vision](docs/FUTURE_AWARE_QUANTUM_VISION.md) for the 
 - [Consolidated research documentation](documentation.md) — unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, hypotheses, and experiments.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificates, adaptive branching, and benchmarks.
+- [P vs NP research workbench](docs/P_VS_NP_RESEARCH.md) — formal P/NP definitions, Indefinite Law execution formula, deterministic/probabilistic/best-verified tracks, certificate validation and evidence generation.
+- [P vs NP workflow diagram](docs/diagrams/P_VS_NP_WORKFLOW.mmd) and [treasure-map analogy](docs/diagrams/P_VS_NP_TREASURE_MAP.mmd) — Mermaid source diagrams.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
 
 ## Aura extension formats
