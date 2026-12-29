@@ -77,6 +77,16 @@ The Atlas adds a domain-specific research sandbox for normalized biological and 
 
 The demo accepts values in [0, 1] and computes transparent weighted indices. Coefficients are illustrative and not empirically calibrated. The software does not measure consciousness, diagnose health, estimate biological age, or demonstrate consciousness transfer, quantum advantage, or interdimensional travel. The website uses Three.js from a CDN.
 
+## Future-aware vision experiment
+
+Run the dependency-light timeline and empirical forecast demo:
+
+~~~bash
+python examples/future_vision_demo.py
+~~~
+
+Read [Future-Aware Quantum Vision](docs/FUTURE_AWARE_QUANTUM_VISION.md) for the YOLO adapter, event schema, replay semantics, Qiskit confidence encoding, teleportation-circuit construction, MQTT publishing, and scientific limitations. See [Teleportation Notes](docs/QUANTUM_TELEPORTATION_NOTES.md) for the quantum protocol boundary.
+
 ## Documentation
 
 - [Consolidated research documentation](documentation.md) — unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, hypotheses, and experiments.
