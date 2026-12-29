@@ -450,3 +450,12 @@ Optional learned-clause reduction runs after a configured number of learned clau
 The solver exports deletion-free RUP traces as DRUP text (zero-terminated clauses, ending with an empty clause). The package can run an installed `drat-trim` executable against the original DIMACS input and exported proof. External checking is optional and explicitly reports unavailable, timeout, pass, or failure; a missing executable is never treated as a successful check. The in-process RUP verifier remains the always-on check.
 
 The benchmark runner now compares fixed DPLL, adaptive DPLL, and watched-literal CDCL. It exposes restart and learned-clause reduction intervals, can save DRUP files, and can invoke an external checker. Benchmark timing and proof sizes remain empirical evidence only. The solver still lacks watched-literal optimizations found in production solvers, VSIDS rescaling sophistication, clause minimization, preprocessing, XOR reasoning, parallel search, and full DRAT/LRAT support. No polynomial worst-case bound is claimed.
+
+
+## 18. Independent solver checks and benchmark corpus
+
+The optional `verification` extra installs python-sat (PySAT). The test suite uses PySAT's Glucose3 solver as an independent decision oracle on a seeded set of small CNF formulas. Each local CDCL SAT witness is checked against the original CNF; each local UNSAT result must also pass the repository's RUP proof verifier. Agreement with Glucose3 is differential evidence for the tested instances, not a proof of the implementation for all formulas.
+
+A manifest-driven corpus runner is available at `benchmarks/run_corpus.py`. It accepts local DIMACS files listed in a versioned JSON manifest, records each input's SHA-256 hash and provenance fields, compares the local solver with PySAT Glucose3, and verifies certificates. It treats UNKNOWN as unresolved rather than a disagreement and exits unsuccessfully if a decided result disagrees with the reference or its certificate fails.
+
+The repository includes only tiny SAT/UNSAT fixtures for CI. It does not bundle a SAT Competition archive. Researchers should obtain a licensed archive from the official SAT Competition site, record track/year/instance IDs in the manifest, retain exact input hashes, and publish solver versions, hardware, limits, and results. No benchmark corpus result establishes a worst-case complexity bound.
