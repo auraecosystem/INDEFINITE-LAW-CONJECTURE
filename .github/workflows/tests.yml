@@ -16,3 +16,4 @@ jobs:
       - run: python -m pip install -e ".[dev,science,realtime]"
       - run: pytest
       - run: python benchmarks/compare.py examples/sat_simple.cnf examples/unsat_branch.cnf
+      - run: python examples/qaoa_path_selection.py

@@ -31,6 +31,13 @@ python -m pip install -e '.[dev,science,realtime]'
 pytest
 ~~~
 
+Optional QAOA simulator dependencies:
+
+~~~bash
+python -m pip install -e ".[dev,quantum]"
+python examples/qaoa_path_selection.py
+~~~
+
 ## Minimal example
 
 ~~~python
