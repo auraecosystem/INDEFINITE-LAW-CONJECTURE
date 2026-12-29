@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1.0",
+  "record_id": "demo-human-matrix-001",
+  "timestamp": "2026-12-29T00:00:00Z",
+  "source": "synthetic-example",
+  "synthetic": true,
+  "units": "normalized proxies [0,1]; not live sensor data",
+  "signals": {
+    "neural_activity": 0.7, "cellular_energy": 0.8, "cardiac_activity": 0.6,
+    "sensory_signal": 0.9, "environmental_em": 0.2, "environmental_noise": 0.1,
+    "gravity_reference": 0.0, "entropy_proxy": 0.2
+  },
+  "model": {"id": "human-matrix-weighted-demo", "version": "0.1.0"},
+  "outputs": null,
+  "uncertainty": "synthetic illustration; not empirically calibrated"
+}

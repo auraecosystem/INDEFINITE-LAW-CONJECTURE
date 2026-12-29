@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <title>HUMAN–MATRIX Atlas | Aura Ecosystem</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home">ΜΞ <span>×</span> Ω~</a>
+  <nav><a href="#atlas">Atlas</a><a href="#model">Model</a><a href="#horizons">Research horizons</a><a href="#limits">Boundaries</a></nav>
+  <button id="theme-toggle" class="ghost" type="button">Light mode</button>
+</header>
+<main id="home">
+  <section class="hero">
+    <p class="eyebrow">AURA ECOSYSTEM · RESEARCH ATLAS · DRAFT 0.1</p>
+    <h1>HUMAN<span>–</span>MATRIX<br>ATLAS</h1>
+    <p class="subtitle">The Unified Body–Field Interpretation Model</p>
+    <div class="sigil">ΜΞ <b>+</b> Ω~</div>
+    <p class="motto">“Life is a session. Reality is the interface.”</p>
+    <p class="disclaimer">A conceptual research framework with an executable, illustrative signal model — not a validated theory of consciousness or physics.</p>
+  </section>
+
+  <section id="atlas" class="section">
+    <div class="section-head"><p class="eyebrow">01 / SYSTEM MAP</p><h2>Human and environment</h2></div>
+    <div class="columns">
+      <article class="panel">
+        <h3>Human components</h3>
+        <div class="item"><b>ΔH</b><span>Cellular-energy proxy</span></div>
+        <div class="item"><b>Ψ⚡</b><span>Neural-activity proxy</span></div>
+        <div class="item"><b>♥︎~</b><span>Cardiac-activity proxy</span></div>
+        <div class="item"><b>ꜱΠ</b><span>Feature extraction / pattern mapping</span></div>
+        <div class="item"><b>Ω~</b><span>Conscious interpretation (conceptual)</span></div>
+      </article>
+      <article class="panel">
+        <h3>Environmental components</h3>
+        <div class="item"><b>α~</b><span>Air / environmental measurements</span></div>
+        <div class="item"><b>ω≈</b><span>Water-quality measurements</span></div>
+        <div class="item"><b>⊡</b><span>Soil / material measurements</span></div>
+        <div class="item"><b>EM↻</b><span>Measured electromagnetic exposure</span></div>
+        <div class="item"><b>g↓⟂</b><span>Gravity / inertial reference</span></div>
+        <div class="item"><b>ΔQ</b><span>Defined variability or dissipation metric</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><p class="eyebrow">02 / SPATIAL VIEW</p><h2>Interactive matrix field</h2><p>Drag to rotate · scroll to zoom · select a node to inspect its label.</p></div>
+    <div class="visual-panel"><div id="matrix-canvas" aria-label="Interactive 3D matrix visualization"></div><div id="node-info" class="node-info">Select a node in the matrix.</div></div>
+  </section>
+
+  <section id="model" class="section">
+    <div class="section-head"><p class="eyebrow">03 / LIVE SANDBOX</p><h2>Signal model explorer</h2><p>Adjust normalized demo inputs. All values are synthetic and illustrative.</p></div>
+    <div class="model-layout">
+      <div class="panel controls">
+        <div class="control"><label for="neural">Ψ⚡ Neural activity <output id="neural-out">0.70</output></label><input id="neural" data-key="neural_activity" type="range" min="0" max="1" step=".01" value=".7"></div>
+        <div class="control"><label for="cell">ΔH Cellular energy <output id="cell-out">0.80</output></label><input id="cell" data-key="cellular_energy" type="range" min="0" max="1" step=".01" value=".8"></div>
+        <div class="control"><label for="heart">♥︎~ Cardiac activity <output id="heart-out">0.60</output></label><input id="heart" data-key="cardiac_activity" type="range" min="0" max="1" step=".01" value=".6"></div>
+        <div class="control"><label for="sensory">👁 Sensory signal <output id="sensory-out">0.90</output></label><input id="sensory" data-key="sensory_signal" type="range" min="0" max="1" step=".01" value=".9"></div>
+        <div class="control"><label for="em">EM↻ EM exposure proxy <output id="em-out">0.20</output></label><input id="em" data-key="environmental_em" type="range" min="0" max="1" step=".01" value=".2"></div>
+        <div class="control"><label for="noise">α~ Environmental noise <output id="noise-out">0.10</output></label><input id="noise" data-key="environmental_noise" type="range" min="0" max="1" step=".01" value=".1"></div>
+        <div class="control"><label for="gravity">g↓⟂ Gravity-reference deviation <output id="gravity-out">0.00</output></label><input id="gravity" data-key="gravity_reference" type="range" min="0" max="1" step=".01" value="0"></div>
+        <div class="control"><label for="entropy">ΔQ Entropy proxy <output id="entropy-out">0.20</output></label><input id="entropy" data-key="entropy_proxy" type="range" min="0" max="1" step=".01" value=".2"></div>
+        <button id="reset" class="primary" type="button">Reset demonstration</button>
+      </div>
+      <div class="panel results">
+        <p class="eyebrow">MODEL OUTPUTS · 0–1</p>
+        <div class="metric"><span>Body signal index</span><strong id="body-value">0.740</strong></div>
+        <div class="metric"><span>Environment index</span><strong id="environment-value">0.115</strong></div>
+        <div class="metric"><span>Decoder alignment index</span><strong id="alignment-value">0.774</strong></div>
+        <div class="metric"><span>Modeled reality index</span><strong id="reality-value">0.788</strong></div>
+        <p class="note" id="model-note">Illustrative coefficients; not empirically calibrated.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="horizons" class="section">
+    <div class="section-head"><p class="eyebrow">04 / FUTURE TECHNOLOGIES</p><h2>Ten research horizons</h2></div>
+    <div class="horizon-grid">
+      <article class="horizon"><b>01</b><h3>CLT</h3><p>Consciousness-linked research through measurable physiological correlates.</p></article>
+      <article class="horizon"><b>02</b><h3>SDN</h3><p>Neural signal quality, artifact rejection, and assistive decoding.</p></article>
+      <article class="horizon"><b>03</b><h3>GRBS</h3><p>Inertial sensing, vestibular research, and balance assistance.</p></article>
+      <article class="horizon"><b>04</b><h3>MF-AIS</h3><p>AI fusion of environmental and material sensor measurements.</p></article>
+      <article class="horizon"><b>05</b><h3>CTF</h3><p>Speculative questions about identity, memory, and digital continuity.</p></article>
+      <article class="horizon"><b>06</b><h3>MVE</h3><p>Safe controlled studies of sensory deprivation and perception.</p></article>
+      <article class="horizon"><b>07</b><h3>QDE</h3><p>Quantum algorithms for rigorously defined computational tasks.</p></article>
+      <article class="horizon"><b>08</b><h3>INB</h3><p>Speculative navigation mathematics requiring testable physical evidence.</p></article>
+      <article class="horizon"><b>09</b><h3>BER</h3><p>Quantification of physiological variability and system stability.</p></article>
+      <article class="horizon"><b>10</b><h3>XRS</h3><p>Reproducible schemas, transformations, and validation protocols.</p></article>
+    </div>
+  </section>
+
+  <section id="limits" class="section boundary">
+    <p class="eyebrow">05 / SCIENTIFIC BOUNDARIES</p><h2>Measure first. Define second. Model third.</h2>
+    <p>This demo does not measure consciousness, diagnose health, estimate biological age, detect emotions from a room, transfer a mind, or demonstrate quantum advantage or interdimensional travel. Gravity is not treated as a consciousness-alignment force. Do not induce fainting, oxygen deprivation, or near-death states for experimentation.</p>
+    <p>Every real experiment needs calibrated instruments, units, provenance, consent, an appropriate ethics review, a baseline, uncertainty reporting, and an independently testable hypothesis.</p>
+    <a class="doc-link" href="../../docs/HUMAN_MATRIX_ATLAS.md">Read the research atlas →</a>
+  </section>
+</main>
+<footer><span>AURA ECOSYSTEM</span><span>HUMAN–MATRIX ATLAS · DRAFT 0.1</span></footer>
+</body>
+</html>

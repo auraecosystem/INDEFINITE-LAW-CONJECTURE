@@ -2,9 +2,9 @@
 
 **A research implementation of an adaptive, probabilistic, validated problem-solving framework.**
 
-The project formalizes the proposed indefinite-law operator, written `*`, as a state-transition system. It explores adaptive method selection, estimated information gain per computational cost, probabilistic action selection, validation gates, feedback, and rate consensus.
+The project formalizes the proposed indefinite-law operator, written `*`, as a state-transition system. It explores adaptive method selection, estimated information gain per computational cost, probabilistic action selection, validation gates, feedback and rate consensus.
 
-> **Research boundary:** this repository does not claim a polynomial-time algorithm for arbitrary SAT, a proof of P = NP, or a universal solver. The probability policy is a heuristic. Any complexity claim must include the cost of method discovery, scoring, validation, and coordination.
+> **Research boundary:** this repository does not claim a polynomial-time algorithm for arbitrary SAT, a proof of P = NP, or a universal solver. The probability policy is a heuristic. Any complexity claim must include the cost of method discovery, scoring, validation and coordination.
 
 ## Current implementation
 
@@ -22,15 +22,12 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - A node budget that returns UNKNOWN rather than an unsupported UNSAT result.
 - An adaptive SAT solver using the IndefiniteLaw softmax policy to select branch heuristics while still exploring both truth values.
 - A benchmark runner for fixed DPLL versus adaptive selection.
-- A gate-level QAOA path-selection experiment using a one-hot QUBO, RZ/RZZ cost layers, and an RX mixer.
-- Regression tests for numerical stability, immutable state snapshots, CNF parsing, SAT witnesses, UNSAT proofs, adaptive behavior, and QAOA circuit construction.
+- Human–Matrix Atlas signal-model sandbox with validated normalized inputs and tests.
 
 ## Install and test
 
-Core package and SAT experiments:
-
-~~~bash
-python -m pip install -e ".[dev]"
+```bash
+python -m pip install -e '.[dev,science,realtime]'
 pytest
 ~~~
 
@@ -47,7 +44,6 @@ python examples/qaoa_path_selection.py
 from indefinite_law import Action, IndefiniteLaw, ValidationResult, WorkState
 
 def validate(before, after, action):
-    # Replace this demonstration with a domain-specific proof/checker.
     return ValidationResult(valid=True, answer_preserving=True, message="demo checker")
 
 state = WorkState(problem="example", representation={"remaining": 8}, unresolved_count=8)
@@ -62,20 +58,40 @@ action = Action(
     estimated_information_gain=1.0,
     estimated_cost=1.0,
 )
-engine = IndefiniteLaw(validate)
-record = engine.step(state, [action])
+record = IndefiniteLaw(validate).step(state, [action])
 print(record.after)
 ~~~
 
-The example validator is intentionally illustrative. A production application must independently verify the transformation; a validator that blindly returns true provides no mathematical guarantee.
+The example validator is illustrative. A production application must independently verify the transformation; a validator that blindly returns true provides no mathematical guarantee.
+
+## Human–Matrix Atlas
+
+The Atlas adds a domain-specific research sandbox for normalized biological and environmental signal proxies. It is intentionally separate from claims about consciousness or fundamental physics.
+
+- [Interactive 3D Atlas and signal explorer](web/human-matrix/)
+- [Human–Matrix Atlas research document](docs/HUMAN_MATRIX_ATLAS.md)
+- [Matrix-Decoder Technology Standard draft 0.1](docs/MATRIX_DECODER_STANDARD.md)
+- [Matrix Physics — Chapter 1](docs/MATRIX_PHYSICS_CHAPTER_1.md)
+- [Synthetic example record](examples/human_matrix_demo.json)
+- Python API: `MatrixInputs`, `MatrixResult`, and `evaluate_matrix` from `indefinite_law`
+
+The demo accepts values in [0, 1] and computes transparent weighted indices. Coefficients are illustrative and not empirically calibrated. The software does not measure consciousness, diagnose health, estimate biological age, or demonstrate consciousness transfer, quantum advantage, or interdimensional travel. The website uses Three.js from a CDN.
 
 ## Documentation
 
-- [Consolidated research documentation](documentation.md) — the unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, research hypotheses, and experimental program.
+- [Consolidated research documentation](documentation.md) — unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, hypotheses, and experiments.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
-- [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificate checking, adaptive branching, and benchmark methodology.
-- [QAOA path-selection experiment](docs/QAOA_PATH_SELECTION.md) — QUBO derivation, gate-level circuit, optimizer, output interpretation, and limitations.
+- [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificates, adaptive branching, and benchmarks.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
+
+## Aura extension formats
+
+- [Aura extension specification](docs/AURA_EXTENSION_SPEC.md) — common envelope, format versioning, security model, and runtime boundary.
+- [Extension catalog](extensions/README.md) — individual format READMEs and categories.
+- [Extension registry](extensions/registry.json) — machine-readable list of documented formats.
+- [Example research workflow](examples/aura-research-workflow.yaml) — illustrative manifest; requires a conforming Aura host.
+
+The catalog defines proposed file contracts. It does not claim that a general Aura extension loader is implemented.
 
 ## Roadmap
 
@@ -85,7 +101,7 @@ The example validator is intentionally illustrative. A production application mu
 4. Calibrate predicted information gain and cost against observed outcomes.
 5. Compare fixed, random, greedy, and adaptive policies over repeated seeds.
 6. Prove or reject each claimed invariant and complexity bound.
-7. Compare QAOA distributions and runtime against exact classical enumeration and other classical optimizers across larger path-selection instances.
+7. Validate Atlas coefficients on documented datasets before making empirical claims.
 
 ## License
 
