@@ -1,0 +1,7 @@
+NORMALIZATION VERSION 0.1
+DOMAIN [0.0, 1.0]
+REJECT NaN, Infinity, -Infinity, values_outside_domain
+MISSING_VALUES = explicit_missing; NEVER_COERCE_TO_ZERO
+RETAIN original_value, original_unit, calibration, sensor_id, timestamp
+UNCERTAINTY = "not_estimated" unless a validated method is supplied
+SYNTHETIC = true for all generated examples
