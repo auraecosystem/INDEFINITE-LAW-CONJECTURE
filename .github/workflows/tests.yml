@@ -26,3 +26,14 @@ jobs:
           name: pvsnp-evidence
           path: artifacts/pvsnp/
           if-no-files-found: error
+
+  scheme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Guile
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y guile-3.0
+      - name: Run finite Scheme proof-obligation harness
+        run: guile --r7rs scheme/test-harness.scm
