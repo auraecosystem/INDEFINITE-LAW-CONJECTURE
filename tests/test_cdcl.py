@@ -174,3 +174,27 @@ def test_cdcl_rejects_invalid_clause_reduction_interval():
 def test_cdcl_rejects_invalid_activity_decay():
     with pytest.raises(ValueError, match="activity_decay"):
         solve_cdcl(CNF(0, ()), activity_decay=1.0)
+
+
+def test_cdcl_matches_independent_pysat_glucose_on_seeded_instances():
+    pysat = pytest.importorskip("pysat.solvers")
+    rng = random.Random(20301229)
+    for _ in range(100):
+        variable_count = rng.randint(1, 8)
+        clauses = []
+        for _ in range(rng.randint(0, 18)):
+            width = rng.randint(1, min(5, variable_count))
+            variables = rng.sample(range(1, variable_count + 1), width)
+            clauses.append([
+                variable if rng.choice((True, False)) else -variable
+                for variable in variables
+            ])
+        cnf = CNF(variable_count, tuple(tuple(clause) for clause in clauses))
+        with pysat.Solver(name="g3", bootstrap_with=clauses) as reference:
+            expected_sat = reference.solve()
+        result = solve_cdcl(cnf, restart_interval=rng.choice((None, 4, 8)))
+        assert (result.status is SATStatus.SAT) is expected_sat
+        if expected_sat:
+            assert verify_assignment(cnf, result.assignment)
+        else:
+            assert verify_rup_proof(cnf, result.proof)
