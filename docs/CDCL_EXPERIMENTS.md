@@ -60,3 +60,10 @@ A decision budget returns UNKNOWN, never UNSAT. CDCLStats records decisions, pro
 Watched literals reduce unnecessary propagation scans in practice, but do not change the worst-case exponential complexity of DPLL/CDCL search. VSIDS and restarts are heuristics. Learned clauses may grow large, and proof traces may be exponential. Clause reduction trades memory for future propagation strength; it does not reduce the already emitted proof trace.
 
 The implementation still omits clause minimization, sophisticated activity rescaling, preprocessing, inprocessing, XOR reasoning, parallel search, and full DRAT/LRAT proof systems. Use established SAT Competition instances and independent solver/checker implementations before making broad performance claims. P versus NP remains open.
+
+
+## Independent differential testing and benchmark corpus
+
+The optional `verification` dependency group installs PySAT. The tests compare CDCL decisions against Glucose3 on seeded small formulas, then separately verify every local SAT witness or RUP UNSAT proof. The corpus runner at `benchmarks/run_corpus.py` repeats this process for manifest-listed DIMACS files and records source metadata and SHA-256 hashes.
+
+The CI manifest contains only two small repository fixtures. It proves that the harness runs and catches disagreement on those examples; it is not a representative SAT Competition benchmark. Add licensed, held-out instances before drawing performance conclusions.
