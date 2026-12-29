@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eee9dc">
+  <meta name="description" content="An interactive research paper exploring the Indefinite Law operator, adaptive reasoning, and quantum-state experiments.">
+  <title>Indefinite Law — Research Paper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#paper">Skip to research paper</a>
+  <header class="topbar">
+    <a class="wordmark" href="#top" aria-label="Aura Research home"><span class="mark">A</span><span>AURA <small>RESEARCH SYSTEMS</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#abstract">Abstract</a><a href="#operator">The operator</a><a href="#quantum">Quantum lab</a><a href="#limits">Research limits</a>
+    </nav>
+    <div class="top-actions"><span id="connection" class="status"><i></i> Engine offline</span><a class="source-link" href="https://github.com/auraecosystem/INDEFINITE-LAW-CONJECTURE" target="_blank" rel="noreferrer">Source ↗</a></div>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div class="eyebrow"><span>RESEARCH NOTE 001</span><span>MATHEMATICS · COMPUTATION · QUANTUM SYSTEMS</span></div>
+      <h1>Reasoning beyond<br><em>the fixed method.</em></h1>
+      <p class="intro-copy">A living research paper on the Indefinite Law operator — an adaptive framework for selecting, applying and validating computational transformations.</p>
+      <div class="intro-meta"><span>THE AURA RESEARCH SERIES</span><span>VERSION 0.2 · EXPERIMENTAL</span></div>
+    </section>
+
+    <div class="workspace">
+      <article id="paper" class="paper">
+        <div class="paper-head"><span>AURA / MATHEMATICAL RESEARCH</span><span>ILC—001</span></div>
+        <div class="paper-content">
+          <div class="paper-kicker">FOUNDATIONS · ADAPTIVE COMPUTATION</div>
+          <h2>On the Indefinite Law:<br><em>an adaptive operator for validated problem solving</em></h2>
+          <p class="authors">Aura Ecosystem Research Group <span>·</span> Computational Foundations</p>
+          <div class="rule"></div>
+
+          <section id="abstract" class="paper-section">
+            <h3><span>01</span> Abstract</h3>
+            <p>The Indefinite Law Conjecture studies a control process in which a solver repeatedly observes its current state, chooses among candidate transformations, applies a selected operation, and validates the resulting transition. Its central operator, written <strong>*</strong>, represents adaptation rather than a free source of computational power.</p>
+            <p>The research hypothesis is that measured information gain, computational cost, probabilistic selection and independent validation can improve method choice on specified problem families. Whether this produces a provable efficiency bound remains an open research question.</p>
+          </section>
+
+          <section id="operator" class="paper-section">
+            <h3><span>02</span> The operator</h3>
+            <p>Let a computational state contain the problem representation, available resources, candidate methods, unresolved space, accumulated knowledge and feedback. One iteration proposes a new state through a selected action:</p>
+            <div class="equation"><span class="eq-label">STATE TRANSITION</span><strong>X<sub>i+1</sub> = * (X<sub>i</sub>, A(X<sub>i</sub>), V)</strong></div>
+            <p>Here, <em>A(X<sub>i</sub>)</em> is the set of available actions and <em>V</em> is a domain-specific validator. A candidate transition is accepted only when its structural validity and answer-preservation obligations pass.</p>
+          </section>
+
+          <section class="paper-section">
+            <h3><span>03</span> Information gain and cost</h3>
+            <p>When the unresolved search space can be counted exactly, a reduction from μ<sub>i</sub> to μ<sub>i+1</sub> has logarithmic information gain:</p>
+            <div class="equation"><span class="eq-label">INFORMATION REDUCTION</span><strong>I<sub>i</sub> = log<sub>2</sub>( μ<sub>i</sub> / μ<sub>i+1</sub> )</strong></div>
+            <p>In practice, counts may be unavailable or expensive. Estimated gain divided by estimated cost is therefore a ranking heuristic, not a correctness certificate. The cost of generating actions, scoring them and validating their results belongs in the total runtime.</p>
+          </section>
+
+          <section class="paper-section">
+            <h3><span>04</span> Probabilistic selection</h3>
+            <div class="equation"><span class="eq-label">SOFTMAX POLICY</span><strong>P(a | X) = exp(η̂<sub>a</sub> / τ) / Σ<sub>b</sub> exp(η̂<sub>b</sub> / τ)</strong></div>
+            <p>The temperature τ controls exploration. Lower values concentrate probability on higher-scoring actions; higher values distribute selection more evenly. Randomized selection changes search order, not the obligation to verify a result.</p>
+          </section>
+
+          <section class="paper-section">
+            <h3><span>05</span> Experimental connection</h3>
+            <p>The scientific lab exposes small, inspectable computational models that can be used to study the framework. Its quantum module evolves complex statevectors under elementary gates. This is classical numerical simulation; it is not a quantum processor and does not demonstrate quantum advantage.</p>
+            <p>Use the experiment panel to compose a circuit, inspect amplitudes and probabilities, and optionally sample a measurement. The same discipline applies throughout: record assumptions, reproduce inputs and independently check outputs.</p>
+          </section>
+
+          <section id="limits" class="paper-section limits">
+            <h3><span>06</span> Research boundaries</h3>
+            <p><strong>P ⊆ NP</strong> is established. Whether P = NP or P ≠ NP remains unresolved. An adaptive heuristic, a smaller representation, or a successful toy experiment does not settle that question.</p>
+            <p>Any complexity claim must account for method discovery, scoring, transformation, validation, proof production and coordination. SAT answers must carry a checked witness or a sound refutation; resource exhaustion is UNKNOWN, never UNSAT.</p>
+          </section>
+
+          <div class="paper-foot"><span>INDEFINITE LAW CONJECTURE</span><span>AN EXPERIMENTAL FRAMEWORK · NOT A PROOF OF P = NP</span></div>
+        </div>
+      </article>
+
+      <aside class="lab-column" aria-label="Interactive research tools">
+        <section id="quantum" class="lab-card quantum-card">
+          <div class="card-top"><span class="card-index">LAB / 01</span><span class="live-dot"></span></div>
+          <p class="card-kicker">CLASSICAL STATEVECTOR SIMULATOR</p>
+          <h2>Quantum<br><em>experiment.</em></h2>
+          <p class="card-description">Compose a small circuit and inspect the resulting state. Qubit 0 is the most-significant tensor factor.</p>
+
+          <div class="field-row">
+            <label for="qubits">Qubits</label>
+            <select id="qubits"><option value="1">1 qubit</option><option value="2" selected>2 qubits</option><option value="3">3 qubits</option><option value="4">4 qubits</option></select>
+          </div>
+          <div class="field-row">
+            <label for="gate">Gate</label>
+            <select id="gate"><option>H</option><option>X</option><option>Y</option><option>Z</option><option>S</option><option>T</option></select>
+          </div>
+          <div class="field-row">
+            <label for="target">Target qubit</label>
+            <select id="target"><option value="0">Qubit 0</option><option value="1">Qubit 1</option></select>
+          </div>
+          <div class="button-row"><button id="add-gate" class="button button-light">Add gate +</button><button id="add-cnot" class="button button-outline">Add CNOT</button></div>
+          <div class="circuit-label">CIRCUIT SEQUENCE</div>
+          <div id="gate-list" class="gate-list"><span class="empty-gates">No gates yet · initial |0…0⟩ state</span></div>
+          <div class="button-row run-row"><button id="run-circuit" class="button button-dark">Run simulation <span>↗</span></button><button id="reset-circuit" class="button button-text">Reset</button></div>
+          <label class="check-row"><input id="measure" type="checkbox"> Sample one measurement</label>
+          <div id="quantum-result" class="result-panel" aria-live="polite"><span class="result-placeholder">Your statevector and probability distribution will appear here.</span></div>
+        </section>
+
+        <section class="lab-card math-card">
+          <div class="card-top"><span class="card-index">LAB / 02</span><span class="tiny-label">SAFE PARSER</span></div>
+          <p class="card-kicker">SYMBOLIC ARITHMETIC</p>
+          <h2>Test a<br><em>calculation.</em></h2>
+          <label class="field-label" for="expression">Expression</label>
+          <input id="expression" value="atan(1) + sqrt(9)" spellcheck="false">
+          <button id="run-math" class="button button-dark full-button">Evaluate expression ↗</button>
+          <pre id="math-result" class="math-result" aria-live="polite">Waiting for input…</pre>
+        </section>
+
+        <section class="teacher-card">
+          <div class="teacher-symbol">✳</div>
+          <div><span class="card-index">RESEARCH COMPANION</span><h3>Interpret with care.</h3><p id="teacher-output" aria-live="polite">The local rule-based teacher will explain model assumptions and suggested checks after a successful calculation.</p></div>
+        </section>
+
+        <section class="integrity-note"><span>RESEARCH INTEGRITY</span><p>Simulation is not experiment. Agreement is not proof. A heuristic is not a complexity bound.</p><a href="https://github.com/auraecosystem/INDEFINITE-LAW-CONJECTURE/blob/main/docs/SCIENTIFIC_LAB.md" target="_blank" rel="noreferrer">Read the lab protocol ↗</a></section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer"><span>AURA ECOSYSTEM · RESEARCH SYSTEMS</span><span>BUILT FOR REPRODUCIBLE INQUIRY</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
