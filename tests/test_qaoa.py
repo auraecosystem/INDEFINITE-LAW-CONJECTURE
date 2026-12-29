@@ -19,7 +19,9 @@ def test_qubo_encodes_exactly_one_path():
     assert q[0, 1] == q[1, 0] == 10
     assert q[1, 1] == pytest.approx(-6.1)
     values = [float(x @ q @ x) for x in ([1, 0], [0, 1], [0, 0], [1, 1])]
-    assert values == pytest.approx([-6.3, -6.1, 0.0, 7.6])\n    # The omitted constant P restores the stated penalized objective.\n    assert [value + 10.0 for value in values] == pytest.approx([3.7, 3.9, 10.0, 17.6])
+    assert values == pytest.approx([-6.3, -6.1, 0.0, 7.6])
+    # The omitted constant P restores the stated penalized objective.
+    assert [value + 10.0 for value in values] == pytest.approx([3.7, 3.9, 10.0, 17.6])
 
 
 def test_gate_level_circuit_has_expected_gates():
