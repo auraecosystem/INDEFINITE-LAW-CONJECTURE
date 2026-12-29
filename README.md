@@ -66,6 +66,15 @@ The example validator is intentionally illustrative. A production application mu
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificate checking, adaptive branching, and benchmark methodology.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
 
+## Aura extension formats
+
+- [Aura extension specification](docs/AURA_EXTENSION_SPEC.md) — common envelope, format versioning, security model, and runtime boundary.
+- [Extension catalog](extensions/README.md) — individual format READMEs and categories.
+- [Extension registry](extensions/registry.json) — machine-readable list of documented formats.
+- [Example research workflow](examples/aura-research-workflow.yaml) — illustrative manifest; requires a conforming Aura host.
+
+The catalog defines proposed file contracts. It does not claim that a general Aura extension loader is implemented.
+
 ## Roadmap
 
 1. Differential-test SAT witnesses and UNSAT certificates against independent solver/checker implementations.
