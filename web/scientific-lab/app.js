@@ -7,7 +7,7 @@ const resultEl = document.querySelector("#quantum-result");
 const gates = [];
 let socket;
 let reconnectTimer;
-let reconnectDelay = 1200;
+let reconnectDelay = 1200;\nconst RECORDS_KEY = "aura.experiment.records.v1";\nconst experimentRecords = loadExperimentRecords();\nfunction loadExperimentRecords() {\n  try { const value = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]"); return Array.isArray(value) ? value : []; }\n  catch { return []; }\n}\nfunction saveExperimentRecord(record) {\n  if (!record || record.schema !== "aura.experiment/1.0.0") return;\n  experimentRecords.push(record);\n  try { localStorage.setItem(RECORDS_KEY, JSON.stringify(experimentRecords)); }\n  catch { teacherEl.textContent = "Run completed, but local record storage is full or unavailable. Export existing records before continuing."; }\n  updateRecordCount();\n}\nfunction updateRecordCount() {\n  const count = document.querySelector("#record-count");\n  if (count) count.textContent = `${experimentRecords.length} run record(s) stored in this browser`;\n}\nfunction exportExperimentRecords() {\n  const blob = new Blob([JSON.stringify({ schema: "aura.experiment.collection/1.0.0", records: experimentRecords }, null, 2) + "\\n"], { type: "application/json" });\n  const url = URL.createObjectURL(blob); const anchor = document.createElement("a");\n  anchor.href = url; anchor.download = "aura-scientific-lab-records.json"; anchor.click(); URL.revokeObjectURL(url);\n}
 
 function setStatus(label, connected = false) {
   statusEl.textContent = label;
@@ -29,7 +29,7 @@ function connect() {
       if (message.request_type === "quantum") resultEl.textContent = message.error || "Simulation failed.";
       return;
     }
-    if (message.type === "quantum") renderQuantum(message.result);
+    if (message.experiment_record) saveExperimentRecord(message.experiment_record);\n    if (message.type === "quantum") renderQuantum(message.result);
     if (message.type === "math") document.querySelector("#math-result").textContent = String(message.result);
     renderTeacher(message.teacher);
   });
