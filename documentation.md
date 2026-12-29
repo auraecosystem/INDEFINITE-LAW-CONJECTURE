@@ -459,3 +459,10 @@ The optional `verification` extra installs python-sat (PySAT). The test suite us
 A manifest-driven corpus runner is available at `benchmarks/run_corpus.py`. It accepts local DIMACS files listed in a versioned JSON manifest, records each input's SHA-256 hash and provenance fields, compares the local solver with PySAT Glucose3, and verifies certificates. It treats UNKNOWN as unresolved rather than a disagreement and exits unsuccessfully if a decided result disagrees with the reference or its certificate fails.
 
 The repository includes only tiny SAT/UNSAT fixtures for CI. It does not bundle a SAT Competition archive. Researchers should obtain a licensed archive from the official SAT Competition site, record track/year/instance IDs in the manifest, retain exact input hashes, and publish solver versions, hardware, limits, and results. No benchmark corpus result establishes a worst-case complexity bound.
+
+
+## Formal proof obligations and finite Scheme harness
+
+The formal requirements for treating ILC as a derivation calculus are consolidated in docs/FORMAL_PROOF_OBLIGATIONS.md. Soundness, completeness, polynomial proof length, and polynomial-time verification provide an NP-style certificate system; they do not give a polynomial-time proof search algorithm. A polynomially verifiable dual certificate system for complements has the distinct consequence NP = coNP, with the corresponding polynomial-hierarchy collapse. Rule side conditions, candidate generation, arithmetic bit complexity, and proof construction must all be charged to the verifier or search algorithm.
+
+The R7RS Scheme harness in scheme/test-harness.scm exercises finite verifier and reduction examples. Its fuel counter is cooperative, not a process sandbox: verifier functions must explicitly call consume!, and an operating-system timeout is needed for untrusted or non-cooperative code. The harness tests finite instances only and proves no asymptotic bound, hardness result, or P-versus-NP separation. See scheme/README.md for execution instructions.

@@ -26,6 +26,7 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - Deletion-free RUP proof traces for CDCL UNSAT results, with strict DRUP text export and an optional external drat-trim verification hook.
 - A benchmark runner comparing fixed DPLL, adaptive DPLL, and watched-literal CDCL, including proof-size metrics.
 - A manifest-driven SAT Competition corpus runner with independent PySAT/Glucose3 differential checks and per-instance SHA-256 provenance.
+- A finite R7RS Scheme harness for certificate bounds, cooperative fuel, Karp-reduction invariants, witness lifting, and isolated oracle fixtures.
 - Human–Matrix Atlas signal-model sandbox with validated normalized inputs and tests.
 
 ## Install and test
@@ -95,6 +96,8 @@ Read [Future-Aware Quantum Vision](docs/FUTURE_AWARE_QUANTUM_VISION.md) for the 
 
 - [Consolidated research documentation](documentation.md) — unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, hypotheses, and experiments.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
+- [Formal proof obligations](docs/FORMAL_PROOF_OBLIGATIONS.md) — soundness, completeness, polynomial proof bounds, NP/coNP asymmetry, hidden-oracle hazards, and barrier-aware directions.
+- [Scheme finite-instance harness](scheme/README.md) — bounded verifier and reduction tests; finite tests are not asymptotic proofs.
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificates, adaptive branching, and benchmarks.
 - [CDCL engine](docs/CDCL_EXPERIMENTS.md) — first-UIP learning, backjumping, restarts, and RUP proofs.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
