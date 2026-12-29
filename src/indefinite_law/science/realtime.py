@@ -1,0 +1,54 @@
+"""Optional FastAPI WebSocket server. Install with indefinite-law[realtime]."""
+import json
+from fastapi import FastAPI,WebSocket,WebSocketDisconnect
+from .math_engine import evaluate_expression,solve_equations
+from .physics import kinetic_energy,potential_energy,force,vector_angle
+from .chemistry import parse_formula,balance_reaction
+from .quantum import zero_state,apply_gate,apply_cnot,probabilities,measure
+from .teacher import AITeacher
+app=FastAPI(title="Aura Scientific Lab",version="0.2.0")
+teacher=AITeacher()
+def _pairs(values): return [[x.real,x.imag] for x in values]
+def dispatch(m):
+    domain=m.get("type")
+    if domain=="math":
+        result=evaluate_expression(m["expression"],m.get("variables")); t=teacher.teach(domain,m["expression"],result)
+    elif domain=="equations":
+        result=solve_equations(m["equations"],m["variables"]); t={"explanation":"Exact symbolic solution mapping; inspect for free variables and assumptions."}
+    elif domain=="physics":
+        op=m.get("operation")
+        if op=="kinetic_energy": result={"kinetic_energy_j":kinetic_energy(m["mass_kg"],m["velocity_m_s"])}
+        elif op=="potential_energy": result={"potential_energy_j":potential_energy(m["mass_kg"],m["height_m"],m.get("gravity_m_s2",9.80665))}
+        elif op=="force": result={"force_n":force(m["mass_kg"],m["acceleration_m_s2"])}
+        elif op=="vector_angle": result={"angle_rad":vector_angle(m["a"],m["b"])}
+        else: raise ValueError("unsupported physics operation")
+        t=teacher.teach(domain,op,result)
+    elif domain=="chemistry":
+        op=m.get("operation")
+        if op=="parse_formula": result=parse_formula(m["formula"])
+        elif op=="balance": result=balance_reaction(m["reactants"],m["products"])
+        else: raise ValueError("unsupported chemistry operation")
+        t=teacher.teach(domain,op,result)
+    elif domain=="quantum":
+        state=zero_state(m.get("num_qubits",1))
+        for g in m.get("gates",[]):
+            state=apply_cnot(state,g["control"],g["target"]) if g["name"]=="CNOT" else apply_gate(state,g["name"],g.get("qubit",0))
+        result={"num_qubits":state.num_qubits,"amplitudes":_pairs(state.amplitudes),"probabilities":probabilities(state)}
+        if m.get("measure"): result["measurement"]={**measure(state,m.get("seed")),"collapsed_state":_pairs(measure(state,m.get("seed"))["collapsed_state"])}
+        t=teacher.teach(domain,"Explain the circuit",result)
+    else: raise ValueError("unsupported request type")
+    return {"type":domain,"result":result,"teacher":t}
+@app.get("/health")
+async def health(): return {"status":"ok","service":"Aura Scientific Lab"}
+@app.websocket("/ws")
+async def ws(socket:WebSocket):
+    await socket.accept()
+    try:
+        while True:
+            try:
+                message=json.loads(await socket.receive_text())
+                if not isinstance(message,dict): raise ValueError("request must be a JSON object")
+                response=dispatch(message)
+            except Exception as exc: response={"type":"error","error":str(exc)}
+            await socket.send_json(response)
+    except WebSocketDisconnect: return
