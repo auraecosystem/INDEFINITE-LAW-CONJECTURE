@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eae7dd">
+<meta name="description" content="Create portable, reproducible experiment records for Aura Scientific Lab.">
+<title>Aura Research — Experiment Ledger</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+:root{--ink:#20251f;--muted:#6d756a;--paper:#fbfaf5;--ground:#eae7dd;--line:#d8d6ca;--accent:#536b55;--blue:#283f55;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--serif:'Playfair Display',Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans)}a{color:inherit;text-decoration:none}.top{height:68px;padding:0 clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#f0eee6}.brand{font-weight:700;font-size:11px;letter-spacing:.14em}.brand small{display:block;font:8px var(--mono);color:var(--muted);margin-top:4px}.back{font:10px var(--mono);border-bottom:1px solid #9ca294;padding-bottom:4px}main{max-width:1120px;margin:auto;padding:46px 20px 70px}.eyebrow,.meta,.section-label{font:9px var(--mono);letter-spacing:.13em;color:var(--muted)}h1{font:500 clamp(42px,7vw,72px)/1 var(--serif);letter-spacing:-.05em;margin:17px 0 12px}h1 em{color:var(--accent)}.lede{max-width:650px;color:#60685d;font-size:14px;line-height:1.8;margin:0 0 30px}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:18px;align-items:start}.sheet,.preview{background:var(--paper);border:1px solid var(--line)}.sheet{padding:clamp(20px,4vw,34px)}.sheet-head{display:flex;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}.section-label{color:var(--accent)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:7px;margin-bottom:15px}.field.full{grid-column:1/-1}label{font-size:10px;font-weight:600;color:#515b50}input,select,textarea{width:100%;border:1px solid #cdd0c5;background:#fffefa;padding:11px 12px;border-radius:0;color:var(--ink);font:11px var(--sans)}textarea{min-height:88px;resize:vertical;line-height:1.6}input:focus,select:focus,textarea:focus{outline:2px solid #82957c;outline-offset:1px}.hint{font:9px/1.5 var(--mono);color:#8a9085}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}.btn{border:1px solid #293b2e;background:#293b2e;color:#f7f5ed;padding:12px 16px;font:10px var(--sans);font-weight:700;cursor:pointer}.btn.secondary{background:transparent;color:#354936;border-color:#b9c3b5}.btn:hover{filter:brightness(1.12)}.preview{padding:22px;position:sticky;top:16px}.preview h2{font:500 26px var(--serif);margin:8px 0 15px}.preview p{font:12px/1.7 Georgia,serif;color:#687064}.metric{border-top:1px solid var(--line);padding:12px 0}.metric span{display:block;font:8px var(--mono);letter-spacing:.1em;color:#81887d;margin-bottom:5px}.metric strong{font:12px var(--mono);font-weight:400;overflow-wrap:anywhere}.notice{margin-top:18px;padding:13px;background:#eef0e8;border-left:2px solid var(--accent);font:10px/1.65 var(--sans);color:#566252}.status{font:9px var(--mono);color:var(--muted);margin-top:12px;min-height:14px}.footer{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:15px;font:8px var(--mono);letter-spacing:.1em;color:#858b7f}@media(max-width:760px){.layout{grid-template-columns:1fr}.preview{position:static;grid-row:1}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">AURA <small>RESEARCH SYSTEMS</small></a><a class="back" href="index.html">← RETURN TO THE PAPER</a></header>
+<main>
+<div class="eyebrow">AURA SCIENTIFIC LAB / RESEARCH OPERATIONS</div>
+<h1>The experiment <em>ledger.</em></h1>
+<p class="lede">Turn a computation into an inspectable research record. Capture the question, exact configuration, environment, result and independent validation—then export a portable JSON artifact that another researcher can review and reproduce.</p>
+<div class="layout">
+<section class="sheet">
+<div class="sheet-head"><span class="section-label">RECORD COMPOSER</span><span class="meta">SCHEMA / 1.0.0</span></div>
+<form id="record-form">
+<div class="grid">
+<div class="field"><label for="title">Experiment title *</label><input id="title" required placeholder="e.g. QAOA path selection"></div>
+<div class="field"><label for="domain">Research domain *</label><select id="domain"><option>Quantum simulation</option><option>SAT / complexity</option><option>Symbolic mathematics</option><option>Physics model</option><option>Chemistry model</option><option>Adaptive operator</option><option>Other</option></select></div>
+<div class="field full"><label for="question">Research question / hypothesis *</label><textarea id="question" required placeholder="State what this run is intended to test. Separate hypothesis from established fact."></textarea></div>
+<div class="field"><label for="method">Method / algorithm</label><input id="method" placeholder="e.g. QAOA, p=2"></div>
+<div class="field"><label for="version">Code / model version</label><input id="version" placeholder="Git commit, release, model ID"></div>
+<div class="field"><label for="seed">Random seed</label><input id="seed" inputmode="numeric" placeholder="Leave blank if not applicable"></div>
+<div class="field"><label for="runtime">Runtime (ms)</label><input id="runtime" type="number" min="0" step="any" placeholder="Measured wall time"></div>
+<div class="field full"><label for="inputs">Exact inputs and parameters *</label><textarea id="inputs" required placeholder='JSON or plain text. Include units, circuit gates, solver limits, dataset IDs, and all relevant settings.'></textarea><span class="hint">For strongest reproducibility, paste valid JSON. Plain text is accepted and preserved as text.</span></div>
+<div class="field full"><label for="environment">Execution environment</label><textarea id="environment" placeholder="Python / package versions, OS, hardware, backend, simulator, browser, relevant configuration."></textarea></div>
+<div class="field full"><label for="result">Observed result *</label><textarea id="result" required placeholder="Record raw output or link to a durable artifact. Do not report an interpretation as raw data."></textarea></div>
+<div class="field full"><label for="validation">Independent validation / cross-check</label><textarea id="validation" placeholder="How was the result checked? Include checker version, expected invariants, discrepancies, or 'not yet performed'."></textarea></div>
+<div class="field full"><label for="limitations">Uncertainty, limitations and failure modes</label><textarea id="limitations" placeholder="Finite-size effects, sampling error, resource limits, missing data, simulator assumptions, known caveats."></textarea></div>
+<div class="field"><label for="status">Validation status</label><select id="status"><option value="not_checked">Not checked</option><option value="passed">Independent check passed</option><option value="failed">Check failed</option><option value="inconclusive">Inconclusive</option></select></div>
+<div class="field"><label for="visibility">Record classification</label><select id="visibility"><option value="research">Research record</option><option value="exploratory">Exploratory / synthetic</option><option value="benchmark">Benchmark</option><option value="reproduction">Reproduction</option></select></div>
+</div>
+<div class="actions"><button class="btn" type="submit">Export experiment JSON ↗</button><button class="btn secondary" type="button" id="copy">Copy JSON</button><button class="btn secondary" type="reset">Clear form</button></div>
+<div id="status-message" class="status" role="status" aria-live="polite"></div>
+</form>
+</section>
+<aside class="preview">
+<div class="section-label">RECORD PREVIEW</div><h2 id="preview-title">Untitled experiment</h2><p id="preview-question">Your research question will appear here as you write.</p>
+<div class="metric"><span>DOMAIN</span><strong id="preview-domain">Quantum simulation</strong></div>
+<div class="metric"><span>VALIDATION</span><strong id="preview-status">Not checked</strong></div>
+<div class="metric"><span>SCHEMA</span><strong>aura.experiment/1.0.0</strong></div>
+<div class="notice">This page runs entirely in your browser. Exported records are downloaded locally; nothing is uploaded or transmitted by this tool. A record documents a run—it does not certify scientific correctness.</div>
+<div class="footer"><span>AURA / ILC</span><span>REPRODUCIBILITY FIRST</span></div>
+</aside>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fields=["title","domain","question","method","version","seed","runtime","inputs","environment","result","validation","limitations","status","visibility"];
+function updatePreview(){ $("preview-title").textContent=$("title").value.trim()||"Untitled experiment";$("preview-question").textContent=$("question").value.trim()||"Your research question will appear here as you write.";$("preview-domain").textContent=$("domain").value;$("preview-status").textContent=$("status").selectedOptions[0].textContent;}
+fields.forEach(id=>$(id).addEventListener("input",updatePreview));
+function record(){let raw=$("inputs").value.trim(),inputs=raw; if(raw){try{inputs=JSON.parse(raw)}catch{inputs=raw}}const now=new Date();return {schema:"aura.experiment/1.0.0",record_id:crypto.randomUUID?crypto.randomUUID():"aura-"+now.getTime(),created_at:now.toISOString(),classification:$("visibility").value,experiment:{title:$("title").value.trim(),domain:$("domain").value,question:$("question").value.trim(),method:$("method").value.trim()||null,code_or_model_version:$("version").value.trim()||null,inputs,environment:$("environment").value.trim()||null,observed_result:$("result").value.trim(),runtime_ms:$("runtime").value?Number($("runtime").value):null,random_seed:$("seed").value.trim()?Number($("seed").value):null,validation:{status:$("status").value,details:$("validation").value.trim()||null},limitations:$("limitations").value.trim()||null},integrity:{reproducibility_claim:"Record only; independent reproduction is not implied.",scientific_status:"Unverified unless validation status and evidence are independently reviewed."}}}
+function json(){return JSON.stringify(record(),null,2)}
+$("record-form").addEventListener("submit",event=>{event.preventDefault();if(!$("record-form").reportValidity())return;const data=json(),blob=new Blob([data+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="aura-experiment-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";a.click();URL.revokeObjectURL(url);$("status-message").textContent="JSON record generated and downloaded locally.";});
+$("copy").addEventListener("click",async()=>{if(!$("record-form").reportValidity())return;try{await navigator.clipboard.writeText(json());$("status-message").textContent="JSON copied to clipboard."}catch{$("status-message").textContent="Clipboard unavailable. Use Export experiment JSON instead."}});
+$("record-form").addEventListener("reset",()=>setTimeout(()=>{updatePreview();$("status-message").textContent="Form cleared."},0));updatePreview();
+</script>
+</body>
+</html>
