@@ -116,7 +116,7 @@
                                  ((not (vector-ref target-check 1))
                                   (vector 'failed 'witness-lifting x fx))
                                  (else (loop (cdr xs) (+ checks 3))))))))
-                          (loop (cdr xs) (+ checks 1))))))))))
+                          (loop (cdr xs) (+ checks 1)))))))))))
 ;; Construct a bounded reduction-based decider for A from a decider for B.
 ;; The target decider receives (input consume!) and must return a Boolean.
 (define (lift-decider reduction target-decider fuel-limit)
