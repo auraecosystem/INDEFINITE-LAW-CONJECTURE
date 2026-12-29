@@ -100,6 +100,12 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report["summary"], indent=2))
+    failures = [row for row in report["instances"]
+                if row["cdcl_status"] != "UNKNOWN"
+                and (row["differential_agreement"] is not True
+                     or row["certificate_verified"] is not True)]
+    if failures:
+        raise SystemExit(f"{len(failures)} corpus instance(s) failed differential/certificate checks")
 
 
 if __name__ == "__main__":
