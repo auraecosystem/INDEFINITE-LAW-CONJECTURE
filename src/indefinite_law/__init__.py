@@ -15,6 +15,7 @@ from .cdcl import (
     run_external_drat_trim, solve_cdcl, verify_drup_text, verify_rup_proof,
     write_drup_proof,
 )
+from .formal_kernel import ResolutionProof, ResolutionStep, verify_resolution_proof
 from .matrix import MatrixInputs, MatrixResult, evaluate as evaluate_matrix
 
 __all__ = [
@@ -25,5 +26,6 @@ __all__ = [
     "CDCLResult", "CDCLStats", "solve_cdcl", "verify_rup_proof",
     "export_drup_proof", "parse_drup_proof", "verify_drup_text",
     "write_drup_proof", "run_external_drat_trim",
+    "ResolutionStep", "ResolutionProof", "verify_resolution_proof",
     "MatrixInputs", "MatrixResult", "evaluate_matrix",
 ]
