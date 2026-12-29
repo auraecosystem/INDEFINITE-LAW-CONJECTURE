@@ -17,7 +17,7 @@ The Scientific Lab includes a browser-local experiment ledger at `web/scientific
 4. Capture the exact inputs, parameters, random seed, code/model version, execution environment, observed output, runtime and independent validation.
 5. Export the JSON record and retain it with the raw output, source revision and any datasets needed for reproduction.
 
-The page performs no network requests for record storage. The export is generated locally in the browser and downloaded to the user's device. Clipboard export requires browser clipboard permission.
+The page performs no network requests for record storage. The export is generated locally in the browser and downloaded to the user's device. Clipboard export requires browser clipboard permission. When the Scientific Lab WebSocket client receives a correlated engine response, it automatically stores a record in browser `localStorage`; successful and failed runs are both retained. The engine reports a request ID and server-side runtime, while the browser records the exact submitted payload and client environment. The ledger page lists recent captures and supports per-record or collection export. Local history is limited to the most recent 100 runs and can be cleared from the ledger.
 
 ## Schema: `aura.experiment/1.0.0`
 
