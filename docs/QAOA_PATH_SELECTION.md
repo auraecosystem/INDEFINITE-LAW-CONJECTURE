@@ -29,7 +29,7 @@ E(x) = sum_i c_i x_i + P (sum_i x_i - 1)^2
 
 where c_i is the path cost and P>0 penalizes selecting zero or multiple
 paths. The returned QUBO matrix Q is symmetric and uses x.T @ Q @ x, with
-Q_ii=c_i-P and Q_ij=P for i!=j.
+Q_ii=c_i-P and Q_ij=P for i!=j. This drops the constant P from the expanded penalty, so add P to x.T @ Q @ x to recover the stated objective exactly.
 
 For the six supplied paths, the edge sums are:
 
