@@ -1,0 +1,20 @@
+flowchart TD
+ A["Formal problem instance"] --> B["Root analysis: origin, causes, components, constraints"]
+ B --> C["Encode and measure input size n"]
+ C --> D["Classify P / NP / NP-hard / unknown"]
+ D --> E["Select certificate and verifier"]
+ E --> F["Deterministic exact solver"]
+ E --> G["Probabilistic seeded search"]
+ E --> H["Adaptive Indefinite Law operator"]
+ F --> I["Independent verification"]
+ G --> I
+ H --> I
+ I --> J{"Certificate valid?"}
+ J -->|Yes| K["Rank verified candidates"]
+ J -->|No or budget exhausted| L["UNKNOWN; preserve uncertainty"]
+ K --> M["Best verified candidate"]
+ L --> N["Counterexamples and model revision"]
+ M --> O["Runtime, nodes, hashes, evidence"]
+ N --> O
+ O --> P["JSON + hash chain + SVG + report"]
+ P --> Q["Human review; no P-vs-NP proof claim"]
