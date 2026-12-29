@@ -24,7 +24,8 @@ bitstring. Choose P large enough to make non-one-hot states unattractive.
 
 Edges use the existing "FROM-TO" string format and non-negative finite
 weights. The enumerate_simple_paths function enumerates node-simple directed
-paths in deterministic lexical order, with a hard max_paths cap:
+paths in deterministic lexical order, with a hard max_paths cap. Traversal is
+iterative, so long routes do not depend on Python recursion depth:
 
     from indefinite_law.qaoa import enumerate_simple_paths, solve_qaoa_graph
 
@@ -34,10 +35,10 @@ paths in deterministic lexical order, with a hard max_paths cap:
         "B-D": 1.1,
         "C-D": 0.9,
     }
-    paths = enumerate_simple_paths(edges, "A", "D", max_paths=100)
+    paths = enumerate_simple_paths(edges, "A", "D", max_paths=20)
     result = solve_qaoa_graph(
         "A", "D", edges,
-        max_paths=100,
+        max_paths=20,
         reps=2,
         shots=2048,
         seed=7,
@@ -45,7 +46,7 @@ paths in deterministic lexical order, with a hard max_paths cap:
     print(paths)
     print(result.selected_path, result.selected_cost)
 
-The graph solver optimizes only over enumerated candidates. If the path cap is
+The statevector solver accepts at most 20 candidate paths to bound its exponential memory use. The default max_paths is 20; callers may request a larger enumeration cap, but solve_qaoa_graph rejects results above the 20-candidate solver limit before allocating a statevector. The graph solver optimizes only over enumerated candidates. If the path cap is
 reached, the candidate set may be incomplete; the selected path is not
 necessarily the globally shortest route in the full graph. For exact shortest
 paths, compare against a classical shortest-path algorithm.

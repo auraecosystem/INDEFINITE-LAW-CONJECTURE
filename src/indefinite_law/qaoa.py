@@ -26,6 +26,9 @@ DEFAULT_EDGES: dict[str, float] = {
     "D-E": 1.2, "E-F": 1.0, "E-G": 1.5, "F-H": 1.2,
     "G-H": 1.1, "C-F": 1.4, "B-G": 1.6,
 }
+MAX_QAOA_CANDIDATES = 20  # Bounds 2**n statevector and energy-array memory.
+
+
 DEFAULT_PATHS: tuple[tuple[str, ...], ...] = (
     ("A", "B", "D", "E", "F", "H"),
     ("A", "B", "D", "E", "G", "H"),
@@ -159,6 +162,11 @@ def solve_qaoa_paths(
         raise ValueError("at least one candidate path is required")
     costs = tuple(calculate_path_cost(path, edges) for path in normalized_paths)
     n = len(costs)
+    if n > MAX_QAOA_CANDIDATES:
+        raise ValueError(
+            f"QAOA supports at most {MAX_QAOA_CANDIDATES} candidate paths; got {n}. "
+            "Reduce the candidate set or use a classical optimizer for larger instances."
+        )
     qubo = path_selection_qubo(costs, penalty)
     energies = np.empty(1 << n, dtype=float)
     for state in range(1 << n):
@@ -220,9 +228,9 @@ def enumerate_simple_paths(
     source: str,
     target: str,
     *,
-    max_paths: int = 1_000,
+    max_paths: int = MAX_QAOA_CANDIDATES,
 ) -> tuple[tuple[str, ...], ...]:
-    """Enumerate directed, node-simple paths from source to target.
+    """Enumerate directed, node-simple paths without Python recursion.
 
     Edge keys use the "FROM-TO" format. Results are deterministic (neighbors
     are visited lexicographically) and capped to avoid unbounded candidate
@@ -254,25 +262,29 @@ def enumerate_simple_paths(
     paths: list[tuple[str, ...]] = []
     route = [source]
     visited = {source}
+    # Explicit iterator stack avoids RecursionError on long, sparse graphs.
+    stack = [iter(adjacency.get(source, ()))]
 
-    def visit(node: str) -> None:
-        if len(paths) >= max_paths:
-            return
-        if node == target:
+    while stack and len(paths) < max_paths:
+        try:
+            neighbor = next(stack[-1])
+        except StopIteration:
+            stack.pop()
+            if stack:
+                visited.remove(route.pop())
+            continue
+
+        if neighbor in visited:
+            continue
+
+        route.append(neighbor)
+        visited.add(neighbor)
+        if neighbor == target:
             paths.append(tuple(route))
-            return
-        for neighbor in adjacency.get(node, ()):
-            if neighbor in visited:
-                continue
-            visited.add(neighbor)
-            route.append(neighbor)
-            visit(neighbor)
-            route.pop()
-            visited.remove(neighbor)
-            if len(paths) >= max_paths:
-                return
+            visited.remove(route.pop())
+        else:
+            stack.append(iter(adjacency.get(neighbor, ())))
 
-    visit(source)
     return tuple(paths)
 
 
@@ -281,7 +293,7 @@ def solve_qaoa_graph(
     target: str,
     edges: Mapping[str, float],
     *,
-    max_paths: int = 1_000,
+    max_paths: int = MAX_QAOA_CANDIDATES,
     penalty: float = 10.0,
     reps: int = 2,
     shots: int = 4_096,
@@ -290,12 +302,19 @@ def solve_qaoa_graph(
 ) -> QAOAPathResult:
     """Enumerate bounded simple paths, then optimize their one-hot selection.
 
-    This optimizes only over paths returned by enumerate_simple_paths. A
-    truncated candidate set may omit the globally shortest graph path.
+    The statevector implementation supports at most MAX_QAOA_CANDIDATES
+    candidates. Enumeration is iterative, so long routes do not consume the
+    Python call stack. A truncated candidate set may omit the global optimum.
     """
     paths = enumerate_simple_paths(edges, source, target, max_paths=max_paths)
     if not paths:
         raise ValueError(f"no directed path found from {source!r} to {target!r}")
+    if len(paths) > MAX_QAOA_CANDIDATES:
+        raise ValueError(
+            f"QAOA supports at most {MAX_QAOA_CANDIDATES} candidate paths; "
+            f"enumeration produced {len(paths)}. Reduce max_paths or use a "
+            "classical optimizer for larger instances."
+        )
     return solve_qaoa_paths(
         paths,
         edges,

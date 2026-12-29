@@ -65,3 +65,17 @@ def test_qaoa_graph_solver_uses_enumerated_candidates():
     result = solve_qaoa_graph("A", "D", edges, reps=1, shots=64, seed=5, maxiter=20)
     assert result.selected_path in (("A", "B", "D"), ("A", "C", "D"))
     assert result.path_costs == pytest.approx((3.0, 3.0))
+
+
+
+def test_path_enumeration_handles_routes_beyond_python_recursion_limit():
+    edges = {f"N{i}-N{i + 1}": 1.0 for i in range(1_500)}
+    path = enumerate_simple_paths(edges, "N0", "N1500")
+    assert len(path) == 1
+    assert len(path[0]) == 1_501
+
+
+def test_qaoa_solver_rejects_candidate_count_before_statevector_allocation():
+    paths = tuple(("A", "B") for _ in range(21))
+    with pytest.raises(ValueError, match="at most 20 candidate paths"):
+        solve_qaoa_paths(paths, {"A-B": 1.0})
