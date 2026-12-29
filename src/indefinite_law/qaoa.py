@@ -74,7 +74,7 @@ def calculate_path_cost(path: Sequence[str], edges: Mapping[str, float]) -> floa
 
 
 def path_selection_qubo(path_costs: Sequence[float], penalty: float = 10.0) -> np.ndarray:
-    """Build Q for E(x)=sum(c_i*x_i)+P*(sum(x)-1)^2, using x.T @ Q @ x."""
+    """Build Q so x.T @ Q @ x equals the penalized objective minus its constant P."""
     costs = np.asarray(path_costs, dtype=float)
     if costs.ndim != 1 or costs.size == 0 or not np.all(np.isfinite(costs)):
         raise ValueError("path_costs must be a non-empty finite one-dimensional sequence")
