@@ -1,15 +1,17 @@
 """Optional FastAPI WebSocket server. Install with indefinite-law[realtime]."""
 import json
+from time import perf_counter
 from fastapi import FastAPI,WebSocket,WebSocketDisconnect
 from .math_engine import evaluate_expression,solve_equations
 from .physics import kinetic_energy,potential_energy,force,vector_angle
 from .chemistry import parse_formula,balance_reaction
 from .quantum import zero_state,apply_gate,apply_cnot,probabilities,measure
 from .teacher import AITeacher
+from ..experiments.records import build_engine_record
 app=FastAPI(title="Aura Scientific Lab",version="0.2.0")
 teacher=AITeacher()
 def _pairs(values): return [[x.real,x.imag] for x in values]
-def dispatch(m):
+def _dispatch_result(m):
     domain=m.get("type")
     if domain=="math":
         result=evaluate_expression(m["expression"],m.get("variables")); t=teacher.teach(domain,m["expression"],result)
@@ -53,3 +55,14 @@ async def ws(socket:WebSocket):
             except Exception as exc: response={"type":"error","error":str(exc)}
             await socket.send_json(response)
     except WebSocketDisconnect: return
+
+
+def dispatch(m):
+    """Dispatch one request and attach a portable record to every successful run."""
+    started = perf_counter()
+    response = _dispatch_result(m)
+    runtime_ms = (perf_counter() - started) * 1000.0
+    response["experiment_record"] = build_engine_record(
+        m, response["result"], runtime_ms=runtime_ms
+    )
+    return response
