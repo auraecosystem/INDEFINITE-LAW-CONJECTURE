@@ -198,3 +198,10 @@ def test_cdcl_matches_independent_pysat_glucose_on_seeded_instances():
             assert verify_assignment(cnf, result.assignment)
         else:
             assert verify_rup_proof(cnf, result.proof)
+
+
+def test_cdcl_normalizes_duplicate_literals_without_changing_formula():
+    cnf = CNF(2, ((1, 1), (-1, 2), (2, -2)))
+    result = solve_cdcl(cnf)
+    assert result.status is SATStatus.SAT
+    assert verify_assignment(cnf, result.assignment)
