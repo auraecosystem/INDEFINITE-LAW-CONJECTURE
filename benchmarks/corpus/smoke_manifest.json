@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "corpus_name": "CI smoke corpus (not a performance benchmark)",
+  "source": "Repository-owned tiny correctness fixtures",
+  "instances": [
+    {"path": "instances/sat_smoke.cnf", "source": "repository fixture", "track": "SAT"},
+    {"path": "instances/unsat_smoke.cnf", "source": "repository fixture", "track": "UNSAT"}
+  ]
+}
