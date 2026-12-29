@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Seriki Yakub Walter (KUBU LEE)" />
+  <meta name="description" content="P vs NP, Indefinite-Law Conjecture (ILC), and Classical Barriers — Formal Proof Specification" />
+  <title>P vs NP, ILC, and Classical Barriers — Formal Proof Specification</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .formula-card { position: relative; }
+    .copy-btn { opacity: 0; transition: opacity 150ms ease; }
+    .formula-card:hover .copy-btn,
+    .copy-btn:focus-visible { opacity: 1; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200 transition-colors">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 dark:border-slate-800/80 bg-slate-950/90 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-xs font-mono uppercase tracking-wider text-sky-400 truncate">Formal Proof Specification</p>
+          <h1 class="text-sm sm:text-base font-semibold truncate">P vs NP, ILC &amp; Classical Barriers</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="copy-markdown-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition"
+          >
+            Copy Markdown
+          </button>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+          >
+            Light Mode
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="lg:col-span-3">
+        <nav aria-label="Table of contents" class="lg:sticky lg:top-24 space-y-1 text-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Sections</p>
+          <a href="#sec-1" data-toc class="block px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-800/70">1. Complexity Classes</a>
+          <a href="#sec-2" data-toc class="block px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-800/70">2. ILC Proof System</a>
+          <a href="#sec-3" data-toc class="block px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-800/70">3. Karp &amp; Fuel Bounds</a>
+          <a href="#sec-4" data-toc class="block px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-800/70">4. Classical Barriers</a>
+          <a href="#sec-5" data-toc class="block px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-800/70">5. Lower-Bound Forms</a>
+        </nav>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-10">
+        <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-6 space-y-3">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-400">
+            <span>Author: <strong class="text-slate-200 font-medium">Seriki Yakub Walter (KUBU LEE)</strong></span>
+            <span>Contact: <strong class="text-slate-200 font-medium">qubuhub@googlegroups.com</strong></span>
+            <span>Ecosystem: <strong class="text-slate-200 font-medium">auraecosystem / web4hub / qubuhuborg</strong></span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Formal proof-theoretic and complexity-theoretic formulas covering decision-class witness semantics, Indefinite-Law Conjecture (ILC) obligations, Karp reductions with bounded fuel, classical proof barriers, and barrier-evading lower-bound schemas.
+          </p>
+        </section>
+
+        <section id="sec-1" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold border-b border-slate-800 pb-2">1. Core Complexity Classes &amp; Witness Semantics</h2>
+          <p class="text-sm text-slate-300">For finite alphabet <span class="math-inline">$\Sigma = \{0,1\}$</span> and language <span class="math-inline">$L \subseteq \Sigma^*$</span>:</p>
+
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\mathbf{P} = \bigcup_{k \ge 1} \operatorname{DTIME}(n^k)$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\mathbf{P} = \bigcup_{k \ge 1} \operatorname{DTIME}(n^k)$$</div>
+          </div>
+
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\mathbf{NP} = \left\{ L \subseteq \Sigma^* \;\middle|\; \exists V \in \mathbf{P},\; \exists k \in \mathbb{N} : \forall x \in \Sigma^*,\; x \in L \iff \exists w \in \Sigma^{\le |x|^k},\; V(x, w) = 1 \right\}$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\mathbf{NP} = \left\{ L \subseteq \Sigma^* \;\middle|\; \exists V \in \mathbf{P},\; \exists k \in \mathbb{N} : \forall x \in \Sigma^*,\; x \in L \iff \exists w \in \Sigma^{\le |x|^k},\; V(x, w) = 1 \right\}$$</div>
+          </div>
+
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\mathbf{co\text{-}NP} = \left\{ L \subseteq \Sigma^* \;\middle|\; \overline{L} \in \mathbf{NP} \right\} = \left\{ L \subseteq \Sigma^* \;\middle|\; \exists V \in \mathbf{P},\; \exists k \in \mathbb{N} : \forall x \in \Sigma^*,\; x \in L \iff \forall w \in \Sigma^{\le |x|^k},\; V(x, w) = 1 \right\}$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\mathbf{co\text{-}NP} = \left\{ L \subseteq \Sigma^* \;\middle|\; \overline{L} \in \mathbf{NP} \right\} = \left\{ L \subseteq \Sigma^* \;\middle|\; \exists V \in \mathbf{P},\; \exists k \in \mathbb{N} : \forall x \in \Sigma^*,\; x \in L \iff \forall w \in \Sigma^{\le |x|^k},\; V(x, w) = 1 \right\}$$</div>
+          </div>
+
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\mathbf{P} \subseteq \mathbf{NP} \cap \mathbf{co\text{-}NP} \subseteq \mathbf{NP} \cup \mathbf{co\text{-}NP} \subseteq \mathbf{PH} \subseteq \mathbf{PSPACE} \subseteq \mathbf{EXP}$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\mathbf{P} \subseteq \mathbf{NP} \cap \mathbf{co\text{-}NP} \subseteq \mathbf{NP} \cup \mathbf{co\text{-}NP} \subseteq \mathbf{PH} \subseteq \mathbf{PSPACE} \subseteq \mathbf{EXP}$$</div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold border-b border-slate-800 pb-2">2. Indefinite-Law Conjecture (ILC) Proof System Formulas</h2>
+          <p class="text-sm text-slate-300">Let <span class="math-inline">$\mathcal{D}$</span> be a propositional/first-order derivation calculus with verifier <span class="math-inline">$\operatorname{Verify}_{\mathcal{D}}(x, \pi)$</span>.</p>
+
+          <ol class="space-y-4 list-decimal list-inside text-sm text-slate-200">
+            <li class="space-y-2">
+              <span class="font-semibold">Soundness:</span>
+              <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\forall x \in \Sigma^*,\; \forall \pi \in \Sigma^* : \left(\operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1\right) \implies x \in L$">
+                <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+                <div class="math-display">$$\forall x \in \Sigma^*,\; \forall \pi \in \Sigma^* : \left(\operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1\right) \implies x \in L$$</div>
+              </div>
+            </li>
+            <li class="space-y-2">
+              <span class="font-semibold">Completeness:</span>
+              <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\forall x \in L,\; \exists \pi \in \Sigma^* : \operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1$">
+                <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+                <div class="math-display">$$\forall x \in L,\; \exists \pi \in \Sigma^* : \operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1$$</div>
+              </div>
+            </li>
+            <li class="space-y-2">
+              <span class="font-semibold">Polynomial Boundedness (Proof Size &amp; Verification Time):</span>
+              <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\exists p, q \in \mathbb{N}[n] : \forall x \in L,\; \exists \pi : \operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1 \;\land\; |\pi| \le p(|x|) \;\land\; T_{\operatorname{Verify}_{\mathcal{D}}}(x, \pi) \le q(|x|)$">
+                <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+                <div class="math-display">$$\exists p, q \in \mathbb{N}[n] : \forall x \in L,\; \exists \pi : \operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1 \;\land\; |\pi| \le p(|x|) \;\land\; T_{\operatorname{Verify}_{\mathcal{D}}}(x, \pi) \le q(|x|)$$</div>
+              </div>
+            </li>
+            <li class="space-y-2">
+              <span class="font-semibold">Dual Refutation Parity (<span class="math-inline">$\mathbf{NP} = \mathbf{co\text{-}NP}$</span> condition):</span>
+              <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-2" data-latex="$\left(\forall x \in \overline{L},\; \exists \pi^- : |\pi^-| \le p(|x|) \land \operatorname{Verify}_{\mathcal{D}^-}(x, \pi^-) = 1\right) \implies \overline{L} \in \mathbf{NP} \implies \mathbf{NP} = \mathbf{co\text{-}NP}$">
+                <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+                <div class="math-display">$$\left(\forall x \in \overline{L},\; \exists \pi^- : |\pi^-| \le p(|x|) \land \operatorname{Verify}_{\mathcal{D}^-}(x, \pi^-) = 1\right) \implies \overline{L} \in \mathbf{NP} \implies \mathbf{NP} = \mathbf{co\text{-}NP}$$</div>
+                <div class="math-display">$$\mathbf{NP} = \mathbf{co\text{-}NP} \implies \forall k \ge 1,\; \Sigma_k^p = \Pi_k^p = \mathbf{NP} \implies \mathbf{PH} = \mathbf{NP}$$</div>
+              </div>
+            </li>
+            <li class="space-y-2">
+              <span class="font-semibold">Constructive Search (<span class="math-inline">$\mathbf{P} = \mathbf{NP}$</span> condition):</span>
+              <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\exists S \in \mathbf{P} : \forall x \in L,\; \operatorname{Verify}_{\mathcal{D}}(x, S(x)) = 1 \implies \mathbf{P} = \mathbf{NP}$">
+                <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+                <div class="math-display">$$\exists S \in \mathbf{P} : \forall x \in L,\; \operatorname{Verify}_{\mathcal{D}}(x, S(x)) = 1 \implies \mathbf{P} = \mathbf{NP}$$</div>
+              </div>
+            </li>
+            <li class="space-y-2">
+              <span class="font-semibold">Hidden-Oracle Exclusion (Rule-Schema Invariant):</span>
+              <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\phi_r \in \mathbf{P} \quad (\text{i.e., } T_{\phi_r}(|\Gamma_1| + \dots + |\Gamma_m| + |\Delta|) \le \operatorname{poly}(|x|))$">
+                <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+                <div class="math-display">$$\phi_r \in \mathbf{P} \quad (\text{i.e., } T_{\phi_r}(|\Gamma_1| + \dots + |\Gamma_m| + |\Delta|) \le \operatorname{poly}(|x|))$$</div>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="sec-3" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold border-b border-slate-800 pb-2">3. Karp Reductions &amp; Fuel-Bounded Verification</h2>
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\forall x \in \Sigma^* : x \in A \iff f(x) \in B$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\forall x \in \Sigma^* : x \in A \iff f(x) \in B$$</div>
+          </div>
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$V_A(x, w) = 1 \iff V_B(f(x), g(w)) = 1 \quad \land \quad |g(w)| \le r(|w|)$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$V_A(x, w) = 1 \iff V_B(f(x), g(w)) = 1 \quad \land \quad |g(w)| \le r(|w|)$$</div>
+          </div>
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$B \in \mathbf{P} \land A \le_p B \implies A \in \mathbf{P}$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$B \in \mathbf{P} \land A \le_p B \implies A \in \mathbf{P}$$</div>
+          </div>
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\operatorname{Budget}(|w|) = c + |w|^d, \quad \operatorname{steps\_used}(x, w) \le \operatorname{Budget}(|w|)$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\operatorname{Budget}(|w|) = c + |w|^d, \quad \operatorname{steps\_used}(x, w) \le \operatorname{Budget}(|w|)$$</div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold border-b border-slate-800 pb-2">4. Classical Barriers (Formal Statements)</h2>
+          <div class="overflow-x-auto rounded-lg border border-slate-800">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-4 font-semibold">Barrier</th>
+                  <th class="py-3 px-4 font-semibold">Formal Statement</th>
+                  <th class="py-3 px-4 font-semibold">Consequence</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+                <tr>
+                  <td class="py-3 px-4 font-medium align-top">Relativization</td>
+                  <td class="py-3 px-4 align-top"><span class="math-inline">$\exists A, B \subseteq \Sigma^* : \mathbf{P}^A = \mathbf{NP}^A \;\land\; \mathbf{P}^B \neq \mathbf{NP}^B$</span></td>
+                  <td class="py-3 px-4 text-slate-300 align-top">Oracle-invariant proofs cannot resolve P vs NP.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-medium align-top">Natural Proofs</td>
+                  <td class="py-3 px-4 text-slate-300 align-top">Constructive, large (<span class="math-inline">$\ge 2^{-O(n)}$</span>), useful property against <span class="math-inline">$\mathcal{C}$</span>.</td>
+                  <td class="py-3 px-4 text-slate-300 align-top">Blocked by strong one-way functions for <span class="math-inline">$\mathbf{P}/\text{poly}$</span>.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-medium align-top">Algebrization</td>
+                  <td class="py-3 px-4 text-slate-300 align-top">Arithmetized oracle extensions <span class="math-inline">$(A, \widetilde{A})$</span> preserve standard simulations.</td>
+                  <td class="py-3 px-4 text-slate-300 align-top">Rules out pure arithmetization + diagonalization separations.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-5" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl font-semibold border-b border-slate-800 pb-2">5. Barrier-Evading Lower-Bound Formulations</h2>
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\exists \varepsilon > 0 : \text{CircuitSAT on } n\text{-var, } \operatorname{poly}(n)\text{-size circuits in } O(2^{n - n^\varepsilon}) \implies \mathbf{NEXP} \not\subseteq \mathbf{P}/\text{poly}$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\exists \varepsilon > 0 : \text{CircuitSAT on } n\text{-var, } \operatorname{poly}(n)\text{-size circuits in } O(2^{n - n^\varepsilon}) \implies \mathbf{NEXP} \not\subseteq \mathbf{P}/\text{poly}$$</div>
+          </div>
+          <div class="formula-card rounded-lg border border-slate-800 bg-slate-900/60 p-4" data-latex="$\mathbf{NP} = \mathbf{co\text{-}NP} \iff \exists \text{ a polynomially bounded propositional proof system for } \mathrm{TAUT}$">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2 py-1 text-xs rounded bg-slate-800 text-slate-200 border border-slate-700">Copy LaTeX</button>
+            <div class="math-display">$$\mathbf{NP} = \mathbf{co\text{-}NP} \iff \exists \text{ a polynomially bounded propositional proof system for } \mathrm{TAUT}$$</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-400">
+      Seriki Yakub Walter (KUBU LEE) &middot; qubuhub@googlegroups.com &middot; auraecosystem / web4hub / qubuhuborg
+    </footer>
+  </div>
+
+  <script id="raw-markdown" type="text/plain">
+# P vs NP, Indefinite-Law Conjecture (ILC), and Classical Barriers — Formal Proof Specification
+Author: Seriki Yakub Walter (KUBU LEE) | Contact: qubuhub@googlegroups.com | Ecosystem: auraecosystem / web4hub / qubuhuborg
+
+## 1. Core Complexity Classes & Witness Semantics
+$$\mathbf{P} = \bigcup_{k \ge 1} \operatorname{DTIME}(n^k)$$
+$$\mathbf{NP} = \left\{ L \subseteq \Sigma^* \;\middle|\; \exists V \in \mathbf{P},\; \exists k \in \mathbb{N} : \forall x \in \Sigma^*,\; x \in L \iff \exists w \in \Sigma^{\le |x|^k},\; V(x, w) = 1 \right\}$$
+$$\mathbf{co\text{-}NP} = \left\{ L \subseteq \Sigma^* \;\middle|\; \overline{L} \in \mathbf{NP} \right\} = \left\{ L \subseteq \Sigma^* \;\middle|\; \exists V \in \mathbf{P},\; \exists k \in \mathbb{N} : \forall x \in \Sigma^*,\; x \in L \iff \forall w \in \Sigma^{\le |x|^k},\; V(x, w) = 1 \right\}$$
+$$\mathbf{P} \subseteq \mathbf{NP} \cap \mathbf{co\text{-}NP} \subseteq \mathbf{NP} \cup \mathbf{co\text{-}NP} \subseteq \mathbf{PH} \subseteq \mathbf{PSPACE} \subseteq \mathbf{EXP}$$
+
+## 2. Indefinite-Law Conjecture (ILC) Proof System Formulas
+1. Soundness: $$\forall x \in \Sigma^*,\; \forall \pi \in \Sigma^* : \left(\operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1\right) \implies x \in L$$
+2. Completeness: $$\forall x \in L,\; \exists \pi \in \Sigma^* : \operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1$$
+3. Polynomial Boundedness: $$\exists p, q \in \mathbb{N}[n] : \forall x \in L,\; \exists \pi : \operatorname{Verify}_{\mathcal{D}}(x, \pi) = 1 \;\land\; |\pi| \le p(|x|) \;\land\; T_{\operatorname{Verify}_{\mathcal{D}}}(x, \pi) \le q(|x|)$$
+4. Dual Refutation Parity: $$\left(\forall x \in \overline{L},\; \exists \pi^- : |\pi^-| \le p(|x|) \land \operatorname{Verify}_{\mathcal{D}^-}(x, \pi^-) = 1\right) \implies \overline{L} \in \mathbf{NP} \implies \mathbf{NP} = \mathbf{co\text{-}NP}$$
+5. Constructive Search: $$\exists S \in \mathbf{P} : \forall x \in L,\; \operatorname{Verify}_{\mathcal{D}}(x, S(x)) = 1 \implies \mathbf{P} = \mathbf{NP}$$
+6. Hidden-Oracle Exclusion: $$\phi_r \in \mathbf{P}$$
+
+## 3. Karp Reductions & Fuel-Bounded Verification
+$$\forall x \in \Sigma^* : x \in A \iff f(x) \in B$$
+$$V_A(x, w) = 1 \iff V_B(f(x), g(w)) = 1 \quad \land \quad |g(w)| \le r(|w|)$$
+$$B \in \mathbf{P} \land A \le_p B \implies A \in \mathbf{P}$$
+$$\operatorname{Budget}(|w|) = c + |w|^d, \quad \operatorname{steps\_used}(x, w) \le \operatorname{Budget}(|w|)$$
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      themeBtn.addEventListener('click', () => {
+        const isDark = root.classList.toggle('dark');
+        document.body.classList.toggle('bg-slate-950', isDark);
+        document.body.classList.toggle('text-slate-100', isDark);
+        document.body.classList.toggle('bg-white', !isDark);
+        document.body.classList.toggle('text-slate-900', !isDark);
+        themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      });
+
+      const copyMarkdownBtn = document.getElementById('copy-markdown-btn');
+      copyMarkdownBtn.addEventListener('click', async () => {
+        const md = document.getElementById('raw-markdown').textContent.trim();
+        await navigator.clipboard.writeText(md);
+        const prev = copyMarkdownBtn.textContent;
+        copyMarkdownBtn.textContent = 'Copied';
+        setTimeout(() => { copyMarkdownBtn.textContent = prev; }, 1400);
+      });
+
+      document.querySelectorAll('.formula-card .copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const card = btn.closest('.formula-card');
+          const latex = card?.dataset.latex || '';
+          await navigator.clipboard.writeText(latex);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = prev; }, 1200);
+        });
+      });
+
+      const tocLinks = [...document.querySelectorAll('[data-toc]')];
+      const sections = tocLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((a) => a.classList.remove('bg-sky-500/15', 'text-sky-300'));
+              const active = document.querySelector(`[data-toc][href="#${entry.target.id}"]`);
+              active?.classList.add('bg-sky-500/15', 'text-sky-300');
+            }
+          });
+        },
+        { rootMargin: '-20% 0px -70% 0px' }
+      );
+      sections.forEach((sec) => observer.observe(sec));
+    });
+  </script>
+</body>
+</html>
