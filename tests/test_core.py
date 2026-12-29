@@ -22,6 +22,10 @@ def test_information_gain_retains_tiny_large_integer_reduction():
     assert gain == pytest.approx(1 / (10**20 * 0.6931471805599453), rel=1e-12)
 
 
+def test_information_gain_handles_extreme_integer_ratios():
+    assert information_gain_bits(10**1000, 1) > 3000
+
+
 def test_probabilities_sum_to_one_and_prefer_efficiency():
     law = IndefiniteLaw(validator)
     actions = [Action("weak", lambda s: s, 1, 10), Action("strong", lambda s: s, 4, 1)]
