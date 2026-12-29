@@ -34,7 +34,8 @@ def dispatch(m):
         for g in m.get("gates",[]):
             state=apply_cnot(state,g["control"],g["target"]) if g["name"]=="CNOT" else apply_gate(state,g["name"],g.get("qubit",0))
         result={"num_qubits":state.num_qubits,"amplitudes":_pairs(state.amplitudes),"probabilities":probabilities(state)}
-        if m.get("measure"): result["measurement"]={**measure(state,m.get("seed")),"collapsed_state":_pairs(measure(state,m.get("seed"))["collapsed_state"])}
+        if m.get("measure"):
+            measured=measure(state,m.get("seed")); measured["collapsed_state"]=_pairs(measured["collapsed_state"]); result["measurement"]=measured
         t=teacher.teach(domain,"Explain the circuit",result)
     else: raise ValueError("unsupported request type")
     return {"type":domain,"result":result,"teacher":t}
