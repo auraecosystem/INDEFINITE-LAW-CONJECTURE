@@ -22,7 +22,8 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - A node budget that returns UNKNOWN rather than an unsupported UNSAT result.
 - An adaptive SAT solver using the IndefiniteLaw softmax policy to select branch heuristics while still exploring both truth values.
 - A benchmark runner for fixed DPLL versus adaptive selection.
-- Regression tests for numerical stability, immutable state snapshots, CNF parsing, SAT witnesses, UNSAT proofs, and adaptive behavior.
+- Future-aware vision primitives: timestamped detection events, JSONL replay, empirical next-event forecasts, optional Qiskit circuits, and MQTT event publishing.
+- Regression tests for core invariants, SAT certificates, timeline persistence, forecasting, and optional quantum dependency handling.
 
 ## Install and test
 
@@ -30,6 +31,14 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 python -m pip install -e ".[dev]"
 pytest
 ~~~
+
+Optional AI/IoT/quantum integrations:
+
+~~~bash
+python -m pip install -e ".[vision,quantum,iot]"
+~~~
+
+The camera integration uses OpenCV and Ultralytics YOLO. Qiskit circuit construction is optional. The MQTT adapter publishes classical JSON events; it does not transmit quantum states.
 
 ## Minimal example
 
@@ -59,11 +68,23 @@ print(record.after)
 
 The example validator is intentionally illustrative. A production application must independently verify the transformation; a validator that blindly returns true provides no mathematical guarantee.
 
+## Future-aware vision experiment
+
+Run the dependency-light timeline and empirical forecast demo:
+
+~~~bash
+python examples/future_vision_demo.py
+~~~
+
+Read [Future-Aware Quantum Vision](docs/FUTURE_AWARE_QUANTUM_VISION.md) for the YOLO adapter, event schema, replay semantics, Qiskit confidence encoding, teleportation-circuit construction, MQTT publishing, and scientific limitations. See [Teleportation Notes](docs/QUANTUM_TELEPORTATION_NOTES.md) for the quantum protocol boundary.
+
 ## Documentation
 
 - [Consolidated research documentation](documentation.md) — the unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, research hypotheses, and experimental program.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
 - [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificate checking, adaptive branching, and benchmark methodology.
+- [Future-aware quantum vision](docs/FUTURE_AWARE_QUANTUM_VISION.md) — vision, forecasting, Qiskit, timeline replay, Aura and MQTT integration.
+- [Quantum teleportation notes](docs/QUANTUM_TELEPORTATION_NOTES.md) — circuit protocol and distributed-system semantics.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
 
 ## Roadmap
@@ -73,7 +94,8 @@ The example validator is intentionally illustrative. A production application mu
 3. Build a larger held-out benchmark corpus, including structured and adversarial instances.
 4. Calibrate predicted information gain and cost against observed outcomes.
 5. Compare fixed, random, greedy, and adaptive policies over repeated seeds.
-6. Prove or reject each claimed invariant and complexity bound.
+6. Evaluate temporal forecasts against held-out camera sessions and classical baselines.
+7. Prove or reject each claimed invariant and complexity bound.
 
 ## License
 
