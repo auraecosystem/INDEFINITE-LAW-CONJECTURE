@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indefinite-law"
-version = "0.1.0"
-description = "A research framework for adaptive, probabilistic, validated problem-solving."
+version = "0.2.0"
+description = "An adaptive, probabilistic, validated problem-solving and scientific research framework."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -14,6 +14,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+science = ["sympy>=1.12"]
+realtime = ["fastapi>=0.110", "uvicorn[standard]>=0.27"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
