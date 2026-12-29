@@ -22,7 +22,7 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - A node budget that returns UNKNOWN rather than an unsupported UNSAT result.
 - An adaptive SAT solver using the IndefiniteLaw softmax policy to select branch heuristics while still exploring both truth values.
 - A benchmark runner for fixed DPLL versus adaptive selection.
-- Regression tests for numerical stability, immutable state snapshots, CNF parsing, SAT witnesses, UNSAT proofs, and adaptive behavior.
+- Human–Matrix Atlas signal-model sandbox with validated normalized inputs and tests.
 
 ## Install and test
 
@@ -37,7 +37,6 @@ pytest
 from indefinite_law import Action, IndefiniteLaw, ValidationResult, WorkState
 
 def validate(before, after, action):
-    # Replace this demonstration with a domain-specific proof/checker.
     return ValidationResult(valid=True, answer_preserving=True, message="demo checker")
 
 state = WorkState(problem="example", representation={"remaining": 8}, unresolved_count=8)
@@ -52,18 +51,30 @@ action = Action(
     estimated_information_gain=1.0,
     estimated_cost=1.0,
 )
-engine = IndefiniteLaw(validate)
-record = engine.step(state, [action])
+record = IndefiniteLaw(validate).step(state, [action])
 print(record.after)
 ~~~
 
-The example validator is intentionally illustrative. A production application must independently verify the transformation; a validator that blindly returns true provides no mathematical guarantee.
+The example validator is illustrative. A production application must independently verify the transformation; a validator that blindly returns true provides no mathematical guarantee.
+
+## Human–Matrix Atlas
+
+The Atlas adds a domain-specific research sandbox for normalized biological and environmental signal proxies. It is intentionally separate from claims about consciousness or fundamental physics.
+
+- [Interactive 3D Atlas and signal explorer](web/human-matrix/)
+- [Human–Matrix Atlas research document](docs/HUMAN_MATRIX_ATLAS.md)
+- [Matrix-Decoder Technology Standard draft 0.1](docs/MATRIX_DECODER_STANDARD.md)
+- [Matrix Physics — Chapter 1](docs/MATRIX_PHYSICS_CHAPTER_1.md)
+- [Synthetic example record](examples/human_matrix_demo.json)
+- Python API: `MatrixInputs`, `MatrixResult`, and `evaluate_matrix` from `indefinite_law`
+
+The demo accepts values in [0, 1] and computes transparent weighted indices. Coefficients are illustrative and not empirically calibrated. The software does not measure consciousness, diagnose health, estimate biological age, or demonstrate consciousness transfer, quantum advantage, or interdimensional travel. The website uses Three.js from a CDN.
 
 ## Documentation
 
-- [Consolidated research documentation](documentation.md) — the unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, research hypotheses, and experimental program.
+- [Consolidated research documentation](documentation.md) — unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, hypotheses, and experiments.
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
-- [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificate checking, adaptive branching, and benchmark methodology.
+- [SAT experimental engine](docs/SAT_EXPERIMENTS.md) — CNF/DIMACS, DPLL, certificates, adaptive branching, and benchmarks.
 - [Benchmark harness](benchmarks/README.md) — reproducible experiment instructions.
 
 ## Roadmap
@@ -74,6 +85,7 @@ The example validator is intentionally illustrative. A production application mu
 4. Calibrate predicted information gain and cost against observed outcomes.
 5. Compare fixed, random, greedy, and adaptive policies over repeated seeds.
 6. Prove or reject each claimed invariant and complexity bound.
+7. Validate Atlas coefficients on documented datasets before making empirical claims.
 
 ## License
 
