@@ -40,6 +40,8 @@ python -m pip install -e ".[dev,quantum]"
 python examples/qaoa_path_selection.py
 ~~~
 
+For graph-driven candidate generation, see the QAOA path optimization guide in docs/QAOA_PATH_OPTIMIZATION.md, including the bounded enumerate_simple_paths and solve_qaoa_graph APIs.
+
 ## Minimal example
 
 ~~~python

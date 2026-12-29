@@ -213,3 +213,95 @@ def solve_qaoa_paths(
         optimizer_success=bool(optimization.success),
         optimizer_message=str(optimization.message),
     )
+
+
+def enumerate_simple_paths(
+    edges: Mapping[str, float],
+    source: str,
+    target: str,
+    *,
+    max_paths: int = 1_000,
+) -> tuple[tuple[str, ...], ...]:
+    """Enumerate directed, node-simple paths from source to target.
+
+    Edge keys use the "FROM-TO" format. Results are deterministic (neighbors
+    are visited lexicographically) and capped to avoid unbounded candidate
+    growth on dense graphs. The cap truncates enumeration; it does not prove
+    that the best path was included.
+    """
+    if not source or not target:
+        raise ValueError("source and target must be non-empty node names")
+    if source == target:
+        raise ValueError("source and target must be different")
+    if not isinstance(max_paths, int) or isinstance(max_paths, bool) or max_paths < 1:
+        raise ValueError("max_paths must be a positive integer")
+
+    adjacency: dict[str, list[str]] = {}
+    for edge, raw_cost in edges.items():
+        if not isinstance(edge, str) or "-" not in edge:
+            raise ValueError(f"edge key {edge!r} must use the 'FROM-TO' format")
+        left, right = edge.split("-", 1)
+        if not left or not right or left == right:
+            raise ValueError(f"invalid directed edge {edge!r}")
+        cost = float(raw_cost)
+        if not isfinite(cost) or cost < 0:
+            raise ValueError(f"edge cost for {edge} must be finite and non-negative")
+        adjacency.setdefault(left, []).append(right)
+
+    for neighbors in adjacency.values():
+        neighbors.sort()
+
+    paths: list[tuple[str, ...]] = []
+    route = [source]
+    visited = {source}
+
+    def visit(node: str) -> None:
+        if len(paths) >= max_paths:
+            return
+        if node == target:
+            paths.append(tuple(route))
+            return
+        for neighbor in adjacency.get(node, ()):
+            if neighbor in visited:
+                continue
+            visited.add(neighbor)
+            route.append(neighbor)
+            visit(neighbor)
+            route.pop()
+            visited.remove(neighbor)
+            if len(paths) >= max_paths:
+                return
+
+    visit(source)
+    return tuple(paths)
+
+
+def solve_qaoa_graph(
+    source: str,
+    target: str,
+    edges: Mapping[str, float],
+    *,
+    max_paths: int = 1_000,
+    penalty: float = 10.0,
+    reps: int = 2,
+    shots: int = 4_096,
+    seed: int = 7,
+    maxiter: int = 250,
+) -> QAOAPathResult:
+    """Enumerate bounded simple paths, then optimize their one-hot selection.
+
+    This optimizes only over paths returned by enumerate_simple_paths. A
+    truncated candidate set may omit the globally shortest graph path.
+    """
+    paths = enumerate_simple_paths(edges, source, target, max_paths=max_paths)
+    if not paths:
+        raise ValueError(f"no directed path found from {source!r} to {target!r}")
+    return solve_qaoa_paths(
+        paths,
+        edges,
+        penalty=penalty,
+        reps=reps,
+        shots=shots,
+        seed=seed,
+        maxiter=maxiter,
+    )

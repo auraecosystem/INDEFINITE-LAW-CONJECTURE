@@ -17,7 +17,6 @@ dev = ["pytest>=8"]
 science = ["sympy>=1.12"]
 quantum = ["numpy>=1.26", "scipy>=1.11", "qiskit>=1.0"]
 realtime = ["fastapi>=0.110", "uvicorn[standard]>=0.27"]
-quantum = ["numpy>=1.24", "scipy>=1.10", "qiskit>=1.0"]
 tracking = ["wandb>=0.17"]
 plots = ["matplotlib>=3.8"]
 

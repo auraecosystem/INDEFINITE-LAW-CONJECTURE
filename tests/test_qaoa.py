@@ -4,7 +4,8 @@ pytest.importorskip("qiskit")
 
 from indefinite_law.qaoa import (  # noqa: E402
     DEFAULT_EDGES, DEFAULT_PATHS, build_qaoa_circuit,
-    calculate_path_cost, path_selection_qubo, solve_qaoa_paths,
+    calculate_path_cost, enumerate_simple_paths, path_selection_qubo,
+    solve_qaoa_graph, solve_qaoa_paths,
 )
 
 
@@ -20,7 +21,6 @@ def test_qubo_encodes_exactly_one_path():
     assert q[1, 1] == pytest.approx(-6.1)
     values = [float(x @ q @ x) for x in ([1, 0], [0, 1], [0, 0], [1, 1])]
     assert values == pytest.approx([-6.3, -6.1, 0.0, 7.6])
-    # The omitted constant P restores the stated penalized objective.
     assert [value + 10.0 for value in values] == pytest.approx([3.7, 3.9, 10.0, 17.6])
 
 
@@ -40,3 +40,28 @@ def test_qaoa_path_solver_returns_feasible_candidate():
     assert 0.0 <= result.feasible_probability <= 1.0
     assert sum(result.counts.values()) == 256
     assert len(result.gammas) == len(result.betas) == 1
+
+
+def test_enumerate_simple_paths_is_deterministic_and_node_simple():
+    edges = {"A-B": 1.0, "A-C": 2.0, "B-C": 0.5, "B-D": 2.0, "C-D": 1.0, "C-A": 1.0}
+    assert enumerate_simple_paths(edges, "A", "D") == (
+        ("A", "B", "C", "D"),
+        ("A", "B", "D"),
+        ("A", "C", "D"),
+    )
+
+
+def test_path_enumeration_honors_cap_and_rejects_bad_inputs():
+    edges = {"A-B": 1.0, "A-C": 1.0, "B-D": 1.0, "C-D": 1.0}
+    assert len(enumerate_simple_paths(edges, "A", "D", max_paths=1)) == 1
+    with pytest.raises(ValueError, match="no directed path"):
+        solve_qaoa_graph("D", "A", edges, reps=1, shots=32, maxiter=5)
+    with pytest.raises(ValueError, match="max_paths"):
+        enumerate_simple_paths(edges, "A", "D", max_paths=0)
+
+
+def test_qaoa_graph_solver_uses_enumerated_candidates():
+    edges = {"A-B": 1.0, "A-C": 2.0, "B-D": 2.0, "C-D": 1.0}
+    result = solve_qaoa_graph("A", "D", edges, reps=1, shots=64, seed=5, maxiter=20)
+    assert result.selected_path in (("A", "B", "D"), ("A", "C", "D"))
+    assert result.path_costs == pytest.approx((3.0, 3.0))
