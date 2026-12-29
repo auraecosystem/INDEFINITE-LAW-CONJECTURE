@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from decimal import Decimal, localcontext
 from math import exp, isfinite, log1p, log
 from random import Random
 from types import MappingProxyType
@@ -117,14 +118,17 @@ def information_gain_bits(before_count: int, after_count: int) -> float:
         raise ValueError("counts must both be positive")
     if after_count > before_count:
         raise ValueError("a reduction cannot increase the unresolved count")
-    # log1p avoids rounding near-equal ratios to exactly 1. For very large
-    # reductions, subtract logarithms instead of converting an overflowing ratio.
     delta = before_count - after_count
     if delta <= after_count:
-        natural_gain = log1p(delta / after_count)
-    else:
-        natural_gain = log(before_count) - log(after_count)
-    return natural_gain / log(2)
+        # Float division can underflow to zero for exact ratios such as 2 / 10**324.
+        # Decimal preserves the ratio until the final float conversion.
+        precision = max(50, int(after_count.bit_length() * 0.30103) + 30)
+        with localcontext() as context:
+            context.prec = precision
+            ratio = Decimal(delta) / Decimal(after_count)
+            natural_gain = (Decimal(1) + ratio).ln()
+            return float(natural_gain / Decimal(2).ln())
+    return (log(before_count) - log(after_count)) / log(2)
 
 
 def consensus_rate(rates: Sequence[float], tolerance: float = 1e-9) -> ConsensusReport:
