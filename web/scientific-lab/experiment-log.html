@@ -63,5 +63,72 @@ $("record-form").addEventListener("submit",event=>{event.preventDefault();if(!$(
 $("copy").addEventListener("click",async()=>{if(!$("record-form").reportValidity())return;try{await navigator.clipboard.writeText(json());$("status-message").textContent="JSON copied to clipboard."}catch{$("status-message").textContent="Clipboard unavailable. Use Export experiment JSON instead."}});
 $("record-form").addEventListener("reset",()=>setTimeout(()=>{updatePreview();$("status-message").textContent="Form cleared."},0));updatePreview();
 </script>
+
+<script type="module">
+import { getEngineRuns, clearEngineRuns } from "./experiment-ledger.js";
+const panel = document.createElement("section");
+panel.className = "metric";
+panel.style.marginTop = "22px";
+panel.innerHTML = '<span>LIVE ENGINE CAPTURES</span><strong>Recent local runs</strong><p class="hint">Successful and failed WebSocket executions are saved in this browser only.</p><div id="engine-run-list"></div><div class="actions"><button class="btn secondary" id="export-engine-runs" type="button">Export all runs</button><button class="btn secondary" id="clear-engine-runs" type="button">Clear local runs</button></div><div id="engine-run-status" class="status" role="status" aria-live="polite"></div>';
+document.querySelector(".preview").append(panel);
+const list = panel.querySelector("#engine-run-list");
+const status = panel.querySelector("#engine-run-status");
+function download(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+function renderRuns() {
+  const records = getEngineRuns();
+  list.replaceChildren();
+  if (!records.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "No engine runs captured yet. Return to the paper, connect the local engine and run a calculation or circuit.";
+    list.append(empty);
+    return;
+  }
+  records.slice(0, 12).forEach(record => {
+    const item = document.createElement("div");
+    item.className = "metric";
+    const heading = document.createElement("strong");
+    heading.textContent = record.experiment.title + " · " + new Date(record.created_at).toLocaleString();
+    const summary = document.createElement("p");
+    summary.className = "hint";
+    summary.textContent = "Runtime: " + (record.experiment.runtime_ms ?? "not reported") + " ms · " + record.experiment.validation.status;
+    const button = document.createElement("button");
+    button.className = "btn secondary";
+    button.type = "button";
+    button.textContent = "Download record";
+    button.addEventListener("click", () => download("aura-experiment-" + record.record_id + ".json", record));
+    item.append(heading, summary, button);
+    list.append(item);
+  });
+  if (records.length > 12) {
+    const more = document.createElement("p");
+    more.className = "hint";
+    more.textContent = records.length - 12 + " older runs are retained locally and included in Export all runs.";
+    list.append(more);
+  }
+}
+panel.querySelector("#export-engine-runs").addEventListener("click", () => {
+  const records = getEngineRuns();
+  if (!records.length) { status.textContent = "No engine runs to export."; return; }
+  download("aura-scientific-lab-runs.json", { schema: "aura.experiment.collection/1.0.0", exported_at: new Date().toISOString(), records });
+  status.textContent = records.length + " local run records exported.";
+});
+panel.querySelector("#clear-engine-runs").addEventListener("click", () => {
+  if (!confirm("Clear all automatically captured runs from this browser? This cannot be undone.")) return;
+  clearEngineRuns();
+  renderRuns();
+  status.textContent = "Local run history cleared.";
+});
+renderRuns();
+window.addEventListener("storage", renderRuns);
+</script>
+
 </body>
 </html>
