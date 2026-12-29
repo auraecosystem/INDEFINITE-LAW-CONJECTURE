@@ -21,8 +21,9 @@ The project formalizes the proposed indefinite-law operator, written `*`, as a s
 - UNSAT results accompanied by independently checked exhaustive DPLL refutation trees.
 - A node budget that returns UNKNOWN rather than an unsupported UNSAT result.
 - An adaptive SAT solver using the IndefiniteLaw softmax policy to select branch heuristics while still exploring both truth values.
-- A CDCL backend with first-UIP conflict analysis, learned clauses, non-chronological backjumping, and optional geometric restarts.
-- Deletion-free RUP proof traces for CDCL UNSAT results, independently checked before reporting.
+- A watched-literal CDCL backend with first-UIP conflict analysis, VSIDS-style activity, phase saving, non-chronological backjumping, and optional geometric restarts.
+- Learned-clause database reduction that protects active reason clauses and retains a complete RUP proof trace.
+- Deletion-free RUP proof traces for CDCL UNSAT results, with strict DRUP text export and an optional external drat-trim verification hook.
 - A benchmark runner comparing fixed DPLL, adaptive DPLL, and CDCL, including proof-size metrics.
 - Human–Matrix Atlas signal-model sandbox with validated normalized inputs and tests.
 
@@ -109,7 +110,7 @@ The catalog defines proposed file contracts. It does not claim that a general Au
 ## Roadmap
 
 1. Differential-test SAT witnesses and UNSAT certificates against independent solver/checker implementations.
-2. Add watched literals, VSIDS/activity heuristics, clause deletion, and full DRAT/LRAT support.
+2. Expand from the current RUP subset to full DRAT/LRAT support and validate emitted proofs with external checkers.
 3. Build a larger held-out benchmark corpus, including structured and adversarial instances.
 4. Calibrate predicted information gain and cost against observed outcomes.
 5. Compare fixed, random, greedy, and adaptive policies over repeated seeds.
