@@ -16,12 +16,57 @@ def test_information_gain():
         information_gain_bits(4, 8)
 
 
+def test_information_gain_retains_tiny_large_integer_reduction():
+    gain = information_gain_bits(10**20 + 1, 10**20)
+    assert gain > 0
+    assert gain == pytest.approx(1 / (10**20 * 0.6931471805599453), rel=1e-12)
+
+
 def test_probabilities_sum_to_one_and_prefer_efficiency():
     law = IndefiniteLaw(validator)
     actions = [Action("weak", lambda s: s, 1, 10), Action("strong", lambda s: s, 4, 1)]
     probs = law.probabilities(actions)
     assert sum(probs) == pytest.approx(1)
     assert probs[1] > probs[0]
+
+
+def test_softmax_preserves_temperature_scale():
+    law = IndefiniteLaw(validator, temperature=1)
+    actions = [Action("one", lambda s: s, 1, 1), Action("two", lambda s: s, 2, 1)]
+    probabilities = law.probabilities(actions)
+    assert probabilities[1] == pytest.approx(0.7310585786)
+
+
+def test_state_representation_is_recursively_immutable():
+    original = {"nested": {"items": [1, 2]}}
+    state = WorkState(problem="immutable", representation=original)
+    original["nested"]["items"].append(3)
+    assert state.representation["nested"]["items"] == (1, 2)
+    with pytest.raises(TypeError):
+        state.representation["new"] = "mutation"
+
+
+def test_step_preserves_prior_knowledge_and_feedback():
+    before = WorkState(
+        problem="history",
+        representation={"n": 2},
+        knowledge=("earlier deduction",),
+        feedback=("earlier observation",),
+    )
+    action = Action(
+        "next",
+        lambda s: WorkState(
+            problem=s.problem,
+            representation={"n": 1},
+            iteration=s.iteration + 1,
+            unresolved_count=1,
+        ),
+        1,
+        1,
+    )
+    record = IndefiniteLaw(validator).step(before, [action])
+    assert record.after.knowledge == ("earlier deduction", "validated:next")
+    assert record.after.feedback == ("earlier observation", "checked")
 
 
 def test_step_requires_validated_answer_preserving_transition():
