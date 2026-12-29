@@ -213,7 +213,9 @@ def solve_cdcl(
     if not isinstance(activity_decay, (int, float)) or not 0.0 < activity_decay < 1.0:
         raise ValueError("activity_decay must be between 0 and 1")
 
-    clauses = [list(clause) for clause in cnf.clauses]
+    # Normalize repeated literals so a set-backed watch list never has the same
+    # clause registered twice under one watched literal. Tautologies remain valid.
+    clauses = [list(dict.fromkeys(clause)) for clause in cnf.clauses]
     original_count = len(clauses)
     active = [True] * len(clauses)
     watches: list[list[int]] = []
