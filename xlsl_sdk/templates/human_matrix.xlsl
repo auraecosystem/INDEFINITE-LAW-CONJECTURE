@@ -1,0 +1,20 @@
+ATLAS HumanMatrixExperiment VERSION 0.1
+META {
+  schema_version: "0.1.0"
+  synthetic: true
+  source: "replace-with-calibrated-sensor-or-dataset"
+  timestamp: "ISO-8601-with-timezone"
+}
+SIGNALS NORMALIZED [0, 1] {
+  neural_activity: 0.70
+  cellular_energy: 0.80
+  cardiac_activity: 0.60
+  sensory_signal: 0.90
+  environmental_em: 0.20
+  environmental_noise: 0.10
+  gravity_reference: 0.00
+  entropy_proxy: 0.20
+}
+MODEL "human-matrix-weighted-demo" VERSION 0.1.0
+VALIDATE finite, range[0,1], provenance, synthetic_flag
+OUTPUT body_signal_index, environment_index, decoder_alignment_index, modeled_reality_index
