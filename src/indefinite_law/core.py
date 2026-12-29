@@ -1,14 +1,34 @@
 """Core state-transition, action-selection, and validation primitives."""
 from __future__ import annotations
+
 from dataclasses import dataclass, field, replace
-from math import exp, isfinite, log2
+from math import exp, isfinite, log1p, log
 from random import Random
-from typing import Callable, Iterable, Optional, Protocol, Sequence
+from types import MappingProxyType
+from typing import Callable, Iterable, Mapping, Optional, Protocol, Sequence
+
+
+def _freeze(value):
+    """Recursively freeze built-in containers used as state representations.
+
+    Custom objects are accepted as-is and must themselves be immutable.
+    """
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze(item) for item in value)
+    if isinstance(value, tuple):
+        return tuple(_freeze(item) for item in value)
+    if isinstance(value, set):
+        return frozenset(_freeze(item) for item in value)
+    if isinstance(value, bytearray):
+        return bytes(value)
+    return value
 
 
 @dataclass(frozen=True)
 class WorkState:
-    """Problem snapshot. unresolved_count is optional and must be an exact known count."""
+    """Problem snapshot. Built-in representation containers are recursively frozen."""
     problem: str
     representation: object
     iteration: int = 0
@@ -29,6 +49,9 @@ class WorkState:
             raise ValueError("a terminal state must record True (yes/SAT) or False (no/UNSAT)")
         if not self.terminal and self.outcome is not None:
             raise ValueError("a non-terminal state cannot have a final outcome")
+        object.__setattr__(self, "representation", _freeze(self.representation))
+        object.__setattr__(self, "knowledge", tuple(self.knowledge))
+        object.__setattr__(self, "feedback", tuple(self.feedback))
 
 
 @dataclass(frozen=True)
@@ -89,20 +112,21 @@ class Validator(Protocol):
 
 
 def information_gain_bits(before_count: int, after_count: int) -> float:
-    """Exact log2 reduction for positive, known counts."""
+    """Compute log2(before/after), retaining precision for near-equal large integers."""
     if before_count <= 0 or after_count <= 0:
         raise ValueError("counts must both be positive")
     if after_count > before_count:
         raise ValueError("a reduction cannot increase the unresolved count")
-    return log2(before_count / after_count)
+    # log1p avoids rounding (before / after) to exactly 1 for tiny reductions.
+    return log1p((before_count - after_count) / after_count) / log(2)
 
 
 def consensus_rate(rates: Sequence[float], tolerance: float = 1e-9) -> ConsensusReport:
     """Summarize reported rates; agreement is not a correctness proof."""
     if not rates:
         raise ValueError("at least one rate is required")
-    if tolerance < 0 or any(not isfinite(x) for x in rates):
-        raise ValueError("rates must be finite and tolerance non-negative")
+    if tolerance < 0 or not isfinite(tolerance) or any(not isfinite(x) for x in rates):
+        raise ValueError("rates and tolerance must be finite; tolerance must be non-negative")
     ordered = sorted(rates)
     mid = len(ordered) // 2
     median = ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
@@ -131,14 +155,12 @@ class IndefiniteLaw:
         if not actions:
             raise ValueError("at least one candidate action is required")
         scores = [e.efficiency for e in self.evaluate(actions)]
-        peak = max(scores)
-        if peak == 0:
-            return [1.0 / len(actions)] * len(actions)
-        logits = [(s / peak) / self.temperature for s in scores]
-        top = max(logits)
-        weights = [exp(x - top) for x in logits]
+        # Standard softmax: preserve score differences and temperature semantics.
+        logits = [score / self.temperature for score in scores]
+        peak = max(logits)
+        weights = [exp(value - peak) for value in logits]
         total = sum(weights)
-        return [w / total for w in weights]
+        return [weight / total for weight in weights]
 
     def choose(self, actions: Sequence[Action]) -> Action:
         return self.rng.choices(list(actions), weights=self.probabilities(actions), k=1)[0]
@@ -161,8 +183,15 @@ class IndefiniteLaw:
             raise ValueError(f"transition rejected by validator: {result.message or action.name}")
         if state.unresolved_count is not None and after.unresolved_count is not None and after.unresolved_count > state.unresolved_count:
             raise ValueError("validated reduction step increased unresolved_count")
-        after = replace(after,
-                        knowledge=after.knowledge + (f"validated:{action.name}",),
-                        feedback=after.feedback + (result.message or "validated transition",))
+
+        # Actions may return a fresh state with default-empty history. Preserve the
+        # prior history, while avoiding duplication when the action copied its prefix.
+        new_knowledge = after.knowledge[len(state.knowledge):] if after.knowledge[:len(state.knowledge)] == state.knowledge else after.knowledge
+        new_feedback = after.feedback[len(state.feedback):] if after.feedback[:len(state.feedback)] == state.feedback else after.feedback
+        after = replace(
+            after,
+            knowledge=state.knowledge + new_knowledge + (f"validated:{action.name}",),
+            feedback=state.feedback + new_feedback + (result.message or "validated transition",),
+        )
         return StepRecord(state, after, action.name,
                           action.estimated_information_gain / action.estimated_cost, result)
