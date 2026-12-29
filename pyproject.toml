@@ -14,6 +14,10 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+vision = ["opencv-python>=4.8", "ultralytics>=8.0"]
+quantum = ["qiskit>=1.0"]
+iot = ["paho-mqtt>=2.0"]
+all = ["pytest>=8", "opencv-python>=4.8", "ultralytics>=8.0", "qiskit>=1.0", "paho-mqtt>=2.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
