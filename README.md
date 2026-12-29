@@ -52,9 +52,10 @@ print(record.after)
 
 The example validator is intentionally illustrative. A production application must independently verify the transformation; a validator that blindly returns true provides no mathematical guarantee.
 
-## Mathematical model
+## Documentation
 
-See [docs/MATHEMATICAL_MODEL.md](docs/MATHEMATICAL_MODEL.md) for the state definition, efficiency score, probability policy, validation requirements, terminal-state semantics, and complexity boundary.
+- [Consolidated research documentation](documentation.md) — the unified explanation of the conjecture, operator semantics, state model, information gain, probabilistic selection, validation, feedback, consensus, SAT, P versus NP, complexity accounting, research hypotheses, and experimental program.
+- [Mathematical model](docs/MATHEMATICAL_MODEL.md) — concise formal model and research boundaries.
 
 ## Roadmap
 
