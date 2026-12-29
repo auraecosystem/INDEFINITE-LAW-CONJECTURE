@@ -1,0 +1,9 @@
+flowchart TD
+ A["Treasure island: problem instance x"] --> B["Proposed coordinates / certificate y"]
+ B --> C["Verifier V(x,y)"]
+ C --> D{"All constraints satisfied?"}
+ D -->|Yes| E["YES certificate verified in polynomial time"]
+ D -->|No| F["Reject this candidate"]
+ A --> G["Search for a valid y"]
+ G --> H["Can every NP search be solved in polynomial time?"]
+ H --> I["P = NP or P != NP remains open"]
