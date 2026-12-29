@@ -117,8 +117,14 @@ def information_gain_bits(before_count: int, after_count: int) -> float:
         raise ValueError("counts must both be positive")
     if after_count > before_count:
         raise ValueError("a reduction cannot increase the unresolved count")
-    # log1p avoids rounding (before / after) to exactly 1 for tiny reductions.
-    return log1p((before_count - after_count) / after_count) / log(2)
+    # log1p avoids rounding near-equal ratios to exactly 1. For very large
+    # reductions, subtract logarithms instead of converting an overflowing ratio.
+    delta = before_count - after_count
+    if delta <= after_count:
+        natural_gain = log1p(delta / after_count)
+    else:
+        natural_gain = log(before_count) - log(after_count)
+    return natural_gain / log(2)
 
 
 def consensus_rate(rates: Sequence[float], tolerance: float = 1e-9) -> ConsensusReport:
