@@ -32,12 +32,12 @@ function connect() {
       saveEngineRun({ request: pending.request, response: message, elapsedMs: performance.now() - pending.startedAt });
       pendingRequests.delete(message.request_id);
     }
+    document.dispatchEvent(new CustomEvent("aura:engine-response", { detail: message }));
     if (message.type === "error") {
       teacherEl.textContent = message.error || "The engine rejected this request.";
       if (message.request_type === "quantum") resultEl.textContent = message.error || "Simulation failed.";
       return;
     }
-    document.dispatchEvent(new CustomEvent("aura:engine-response", { detail: message }));
     if (message.type === "quantum") renderQuantum(message.result);
     if (message.type === "math") document.querySelector("#math-result").textContent = String(message.result);
     renderTeacher(message.teacher);
