@@ -38,7 +38,7 @@ function connect() {
       if (message.request_type === "quantum") resultEl.textContent = message.error || "Simulation failed.";
       return;
     }
-    if (message.type === "quantum") renderQuantum(message.result);
+    if (message.experiment_record) saveExperimentRecord(message.experiment_record);\n    if (message.type === "quantum") renderQuantum(message.result);
     if (message.type === "math") document.querySelector("#math-result").textContent = String(message.result);
     renderTeacher(message.teacher);
   });
@@ -177,6 +177,8 @@ document.querySelector("#run-math").addEventListener("click", () => {
 document.querySelector("#expression").addEventListener("keydown", event => {
   if (event.key === "Enter") document.querySelector("#run-math").click();
 });
+document.querySelector("#export-records")?.addEventListener("click", exportExperimentRecords);
+updateRecordCount();
 updateTargets();
 renderGates();
 connect();

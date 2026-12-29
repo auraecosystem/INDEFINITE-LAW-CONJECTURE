@@ -22,3 +22,19 @@ def test_bell_state_and_measurement():
 def test_teacher_discloses_limitations():
     t=AITeacher().teach("chemistry","balance reaction")
     assert t["role"]=="local_rule_based_teacher" and "experimental evidence" in t["limitations"]
+
+
+def test_engine_record_matches_ledger_schema_and_marks_unverified():
+    from indefinite_law.experiments.records import SCHEMA, build_engine_record
+
+    record = build_engine_record(
+        {"type": "quantum", "num_qubits": 1, "gates": [], "seed": 7},
+        {"num_qubits": 1, "probabilities": [1.0, 0.0]},
+        runtime_ms=2.5,
+    )
+    assert record["schema"] == SCHEMA == "aura.experiment/1.0.0"
+    assert record["classification"] == "exploratory"
+    assert record["experiment"]["inputs"]["seed"] == 7
+    assert record["experiment"]["runtime_ms"] >= 0
+    assert record["experiment"]["validation"]["status"] == "not_checked"
+    assert "classical statevector" in record["experiment"]["limitations"]

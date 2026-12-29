@@ -10,10 +10,11 @@ from dataclasses import asdict
 from indefinite_law.sat import CNF, SATStatus, solve_dpll, solve_adaptive, verify_assignment, verify_unsat_proof
 from indefinite_law.cdcl import solve_cdcl, verify_rup_proof
 from .teacher import AITeacher
+from ..experiments.records import build_engine_record
 app=FastAPI(title="Aura Scientific Lab",version="0.2.0")
 teacher=AITeacher()
 def _pairs(values): return [[x.real,x.imag] for x in values]
-def dispatch(m):
+def _dispatch_result(m):
     domain=m.get("type")
     if domain=="math":
         result=evaluate_expression(m["expression"],m.get("variables")); t=teacher.teach(domain,m["expression"],result)
@@ -108,3 +109,14 @@ async def ws(socket:WebSocket):
                 }
             await socket.send_json(response)
     except WebSocketDisconnect: return
+
+
+def dispatch(m):
+    """Dispatch one request and attach a portable record to every successful run."""
+    started = perf_counter()
+    response = _dispatch_result(m)
+    runtime_ms = (perf_counter() - started) * 1000.0
+    response["experiment_record"] = build_engine_record(
+        m, response["result"], runtime_ms=runtime_ms
+    )
+    return response
